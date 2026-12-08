@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { EMAIL_FAIL_TEXT, type EmailFailReason } from "@/lib/email-error";
 import { requireAdmin } from "@/lib/auth-guard";
 import Link from "next/link";
 import { emailTransport, shopAlertRecipients } from "@/lib/email";
@@ -41,7 +42,7 @@ const testMsg: Record<string, { ok: boolean; text: string }> = {
   failed: { ok: false, text: "Versand fehlgeschlagen – Zugangsdaten auf Netlify prüfen (Fehler steht im Netlify-Log)." },
 };
 
-export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; test?: string }> }) {
+export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; test?: string; why?: string; code?: string }> }) {
   await requireAdmin();
   const sp = await searchParams;
   const [s, devices] = await Promise.all([
@@ -50,7 +51,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   ]);
   const transport = emailTransport();
   const alerts = shopAlertRecipients();
-  const test = sp.test ? testMsg[sp.test] : undefined;
+  let test = sp.test ? testMsg[sp.test] : undefined;
+  if (sp.test === "failed" && sp.why && sp.why in EMAIL_FAIL_TEXT) {
+    const code = (sp.code ?? "").replace(/[^A-Za-z0-9_. -]/g, "").slice(0, 40);
+    test = { ok: false, text: `${EMAIL_FAIL_TEXT[sp.why as EmailFailReason]}${code ? ` (Fehlercode: ${code})` : ""}` };
+  }
 
   return (
     <div className="max-w-2xl space-y-8">

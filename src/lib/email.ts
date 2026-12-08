@@ -60,7 +60,8 @@ async function deliver(m: Message): Promise<void> {
     }
     case "smtp": {
       const nodemailer = await import("nodemailer");
-      await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
+      // trim(): a space or line break pasted into Netlify along with the value breaks the login.
+      await nodemailer.createTransport(process.env.SMTP_URL!.trim()).sendMail({
         from: FROM,
         to,
         subject: m.subject,

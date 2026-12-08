@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { emailTransport, sendTestEmail } from "@/lib/email";
+import { classifyEmailError, emailErrorCode, smtpUrlProblem } from "@/lib/email-error";
 
 const clampInt = (v: FormDataEntryValue | null, min: number, max: number, fallback: number) => {
   const n = Number.parseInt(String(v ?? ""), 10);
@@ -41,11 +42,16 @@ export async function sendSettingsTestEmail(formData: FormData) {
   const to = String(formData.get("to") ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) redirect("/admin/settings?test=invalid");
   if (emailTransport() === "log") redirect("/admin/settings?test=nosetup");
+  // Obvious typos in SMTP_URL are caught before Gmail is even asked.
+  const typo = emailTransport() === "smtp" ? smtpUrlProblem(process.env.SMTP_URL) : null;
+  if (typo) redirect(`/admin/settings?test=failed&why=${typo}`);
+  let failed: { why: string; code: string } | null = null;
   try {
     await sendTestEmail(to);
   } catch (e) {
     console.error("test email failed:", e);
-    redirect("/admin/settings?test=failed");
+    failed = { why: classifyEmailError(e), code: emailErrorCode(e) };
   }
+  if (failed) redirect(`/admin/settings?${new URLSearchParams({ test: "failed", ...failed })}`);
   redirect("/admin/settings?test=sent");
 }
