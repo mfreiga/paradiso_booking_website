@@ -73,6 +73,8 @@ export default async function AdminDashboardPage({
       where: {
         ...scope,
         source: "CUSTOMER",
+        // Cancelled bookings don't need a confirmation any more.
+        status: { in: ["PENDING", "CONFIRMED"] },
         customerEmail: { not: "" },
         confirmationSentAt: null,
         createdAt: { gte: utc(now.minus({ days: 14 })) },
