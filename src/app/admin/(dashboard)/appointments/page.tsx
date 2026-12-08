@@ -137,8 +137,9 @@ export default async function AppointmentsAdminPage({
       <div className="mt-6 space-y-5">
         {appts.length === 0 && <p className="text-sm text-neutral-400">{q ? `Nichts gefunden für „${q}“.` : "Keine Termine."}</p>}
         {[...days].map(([day, list]) => (
-          <section key={day} className="overflow-hidden rounded-2xl border border-neutral-200 bg-white">
-            <div className="border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
+          <section key={day} className="rounded-2xl border border-neutral-200 bg-white">
+            {/* No overflow-hidden on this card: it would clip the "Absagen" confirmation popover. */}
+            <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
               {DateTime.fromISO(day, { zone: TZ }).setLocale("de").toFormat("cccc, d. LLLL yyyy")}
             </div>
             <ul className="divide-y divide-neutral-100">
