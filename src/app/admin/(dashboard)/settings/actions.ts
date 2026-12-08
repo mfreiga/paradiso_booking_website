@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshPublicData } from "@/lib/public-data";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
@@ -30,6 +31,7 @@ export async function saveSettings(formData: FormData) {
   await prisma.setting.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
 
   for (const p of ["/admin/settings", "/admin", "/", "/book"]) revalidatePath(p);
+  refreshPublicData();
   redirect("/admin/settings?saved=1");
 }
 

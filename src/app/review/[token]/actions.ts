@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshPublicData } from "@/lib/public-data";
 import { prisma } from "@/lib/prisma";
 import { isPast } from "@/lib/time";
 import { REVIEW_COMMENT_MAX } from "@/lib/booking-limits";
@@ -50,5 +51,6 @@ export async function submitReview(
     },
   });
   revalidatePath("/admin/reviews");
+  refreshPublicData();
   return { ok: true };
 }

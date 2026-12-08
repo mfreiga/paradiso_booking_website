@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { prisma } from "@/lib/prisma";
+import { getHomeData } from "@/lib/public-data";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { LanguageSwitch } from "@/components/language-switch";
@@ -77,34 +77,7 @@ export default async function HomePage() {
   const t = dict[locale].home;
   const weekdays = dict[locale].weekdaysLong;
 
-  const [stylists, setting, featured, ownReviews] = await Promise.all([
-    prisma.stylist.findMany({
-      omit: { photoData: true },
-      where: { isActive: true },
-      orderBy: { displayOrder: "asc" },
-      include: {
-        reviews: { where: { status: "PUBLISHED" }, select: { rating: true } },
-        workingHours: { select: { weekday: true, startMinutes: true, endMinutes: true } },
-      },
-    }),
-    prisma.setting.findUnique({ where: { id: 1 } }),
-    // Price cards: services marked ★ in the admin, plus the student category.
-    prisma.service.findMany({
-      where: {
-        isActive: true,
-        category: { isActive: true },
-        OR: [{ isPopular: true }, { category: { name: "Studentenrabatt" } }],
-      },
-      orderBy: [{ category: { displayOrder: "asc" } }, { displayOrder: "asc" }],
-      include: { variants: true, category: { select: { name: true } } },
-    }),
-    prisma.review.findMany({
-      where: { status: "PUBLISHED", comment: { not: null } },
-      orderBy: { createdAt: "desc" },
-      take: 3,
-      include: { stylist: { select: { name: true } } },
-    }),
-  ]);
+  const [stylists, setting, featured, ownReviews] = await getHomeData();
 
   const ADDRESS = setting?.shopAddress || DEFAULT_ADDRESS;
   const PHONE_DISPLAY = setting?.shopPhone || DEFAULT_PHONE;

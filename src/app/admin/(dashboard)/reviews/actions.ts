@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshPublicData } from "@/lib/public-data";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 
@@ -15,6 +16,7 @@ export async function setReviewStatus(formData: FormData) {
   await prisma.review.update({ where: { id }, data: { status } });
   revalidatePath("/admin/reviews");
   revalidatePath("/admin");
+  refreshPublicData();
 }
 
 export async function deleteReview(formData: FormData) {
@@ -24,4 +26,5 @@ export async function deleteReview(formData: FormData) {
   await prisma.review.delete({ where: { id } });
   revalidatePath("/admin/reviews");
   revalidatePath("/admin");
+  refreshPublicData();
 }

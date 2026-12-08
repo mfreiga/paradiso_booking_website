@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshPublicData } from "@/lib/public-data";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
@@ -24,6 +25,7 @@ function refreshAll(id?: string) {
   revalidatePath("/admin");
   revalidatePath("/");
   revalidatePath("/book");
+  refreshPublicData();
 }
 
 function readHours(formData: FormData) {

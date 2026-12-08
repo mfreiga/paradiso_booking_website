@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { refreshPublicData } from "@/lib/public-data";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
@@ -11,6 +12,7 @@ const GENDERS: Gender[] = ["MEN", "WOMEN", "UNISEX"];
 
 function refresh() {
   for (const p of ["/admin/services", "/admin/barbers", "/", "/book"]) revalidatePath(p);
+  refreshPublicData();
 }
 const text = (v: FormDataEntryValue | null, max = 80) => String(v ?? "").trim().slice(0, max);
 const cents = (v: FormDataEntryValue | null) => {
