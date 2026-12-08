@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { isOwner, requireStaff } from "@/lib/auth-guard";
 import { signOut } from "@/auth";
+import { AdminMobileMenu } from "@/components/admin-mobile-menu";
 
 // `owner: true` = only the owner sees it (barbers only work with their own bookings).
 const allNav = [
@@ -44,7 +45,7 @@ export default async function AdminLayout({
             ))}
           </nav>
           {/* Phones, tablets, small laptops: a menu button that opens a vertical list. */}
-          <details className="group xl:hidden">
+          <AdminMobileMenu className="group xl:hidden">
             <summary className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 [&::-webkit-details-marker]:hidden">
               <span className="group-open:hidden">☰ Menü</span>
               <span className="hidden group-open:inline">✕ Schließen</span>
@@ -65,7 +66,7 @@ export default async function AdminLayout({
                 </button>
               </form>
             </nav>
-          </details>
+          </AdminMobileMenu>
           <div className="hidden items-center gap-3 text-sm text-neutral-500 xl:flex">
             <span className="hidden xl:inline">
               {staff.name}
