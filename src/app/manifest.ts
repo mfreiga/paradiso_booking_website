@@ -8,10 +8,12 @@ const pwaIcons: MetadataRoute.Manifest["icons"] = [
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Hairstyling Paradiso",
     short_name: "Paradiso",
     description: "Friseur in der Augustenstraße 72, München. Termine online buchen.",
     start_url: "/",
+    scope: "/",
     display: "standalone",
     background_color: "#0a0a0a",
     theme_color: "#0a0a0a",
