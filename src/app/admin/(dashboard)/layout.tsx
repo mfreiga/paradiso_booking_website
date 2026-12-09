@@ -3,6 +3,9 @@ import { isOwner, requireStaff } from "@/lib/auth-guard";
 import { signOut } from "@/auth";
 import { AdminMobileMenu } from "@/components/admin-mobile-menu";
 
+// Nav links use prefetch={true}: the whole page (data included) is loaded in
+// the background, so switching tabs needs no server round trip and no loading
+// skeleton (which React keeps on screen for at least 300 ms once shown).
 // `owner: true` = only the owner sees it (barbers only work with their own bookings).
 const allNav = [
   { href: "/admin", label: "Übersicht" },
@@ -39,7 +42,7 @@ export default async function AdminLayout({
           </Link>
           <nav className="hidden flex-1 gap-4 text-sm xl:flex">
             {nav.map((item) => (
-              <Link key={item.href} href={item.href} className="whitespace-nowrap text-neutral-600 hover:text-neutral-900">
+              <Link key={item.href} href={item.href} prefetch className="whitespace-nowrap text-neutral-600 hover:text-neutral-900">
                 {item.label}
               </Link>
             ))}
@@ -55,6 +58,7 @@ export default async function AdminLayout({
                 <Link
                   key={item.href}
                   href={item.href}
+                  prefetch
                   className="block border-b border-neutral-100 py-3 text-base text-neutral-700 last:border-0"
                 >
                   {item.label}
