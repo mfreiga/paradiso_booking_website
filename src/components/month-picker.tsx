@@ -66,14 +66,15 @@ export function MonthPicker({
     <div className={`rounded-2xl border p-3 ${box}`}>
       <div className="mb-2 flex items-center justify-between">
         <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label={prevLabel} className={arrow}>
-          ‹
+          {/* Arabic admin (dir="rtl"): previous sits on the right, so the arrows point the other way. */}
+          <span className="inline-block rtl:-scale-x-100">‹</span>
         </button>
         <span className="text-sm font-medium">
           {first.toLocaleDateString(locale, { month: "long", year: "numeric" })}
-          {loading && <span className="ml-2 inline-block animate-pulse text-neutral-400">…</span>}
+          {loading && <span className="ms-2 inline-block animate-pulse text-neutral-400">…</span>}
         </span>
         <button type="button" onClick={() => shift(1)} disabled={!canNext} aria-label={nextLabel} className={arrow}>
-          ›
+          <span className="inline-block rtl:-scale-x-100">›</span>
         </button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-xs text-neutral-500">

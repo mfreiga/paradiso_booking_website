@@ -1,5 +1,27 @@
 import type { Metadata } from "next";
 import { loginWithPassword } from "./actions";
+import { adminLang } from "@/lib/admin-locale";
+import { adminDir, bi } from "@/lib/admin-i18n";
+import { AdminLangSwitch } from "@/components/admin-lang-switch";
+
+const T = bi(
+  {
+    pleaseLogin: "Bitte melde dich an.",
+    locked: "Zu viele Fehlversuche. Bitte in 15 Minuten nochmal probieren.",
+    wrong: "Benutzername/E-Mail oder Passwort ist falsch.",
+    user: "Benutzername oder E-Mail",
+    password: "Passwort",
+    login: "Anmelden",
+  },
+  {
+    pleaseLogin: "يرجى تسجيل الدخول.",
+    locked: "محاولات خاطئة كثيرة. يرجى المحاولة بعد 15 دقيقة.",
+    wrong: "اسم المستخدم/البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+    user: "اسم المستخدم أو البريد الإلكتروني",
+    password: "كلمة المرور",
+    login: "تسجيل الدخول",
+  },
+);
 
 export const metadata: Metadata = { title: "Anmelden" };
 
@@ -9,19 +31,22 @@ export default async function AdminLoginPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
+  const { locale } = await adminLang();
+  const t = T[locale];
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 text-neutral-900">
+    <main dir={adminDir(locale)} lang={locale} className="flex min-h-screen items-center justify-center bg-neutral-50 p-4 text-neutral-900">
       <div className="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm">
-        <h1 className="text-xl font-semibold text-neutral-900">Paradiso Admin</h1>
-        <p className="mt-1 text-sm text-neutral-500">Bitte melde dich an.</p>
+        <div className="flex items-start justify-between gap-3">
+          <h1 className="text-xl font-semibold text-neutral-900">Paradiso Admin</h1>
+          <AdminLangSwitch locale={locale} />
+        </div>
+        <p className="mt-1 text-sm text-neutral-500">{t.pleaseLogin}</p>
 
         <form action={loginWithPassword} className="mt-6 space-y-4">
           {error && (
             <div className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-              {error === "locked"
-                ? "Zu viele Fehlversuche. Bitte in 15 Minuten nochmal probieren."
-                : "Benutzername/E-Mail oder Passwort ist falsch."}
+              {error === "locked" ? t.locked : t.wrong}
             </div>
           )}
           <div>
@@ -29,7 +54,7 @@ export default async function AdminLoginPage({
               htmlFor="email"
               className="block text-sm font-medium text-neutral-700"
             >
-              Benutzername oder E-Mail
+              {t.user}
             </label>
             <input
               id="email"
@@ -48,7 +73,7 @@ export default async function AdminLoginPage({
               htmlFor="password"
               className="block text-sm font-medium text-neutral-700"
             >
-              Passwort
+              {t.password}
             </label>
             <input
               id="password"
@@ -63,7 +88,7 @@ export default async function AdminLoginPage({
             type="submit"
             className="w-full rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-neutral-700"
           >
-            Anmelden
+            {t.login}
           </button>
         </form>
       </div>

@@ -2,20 +2,59 @@ import Link from "next/link";
 import { DateTime } from "luxon";
 import { prisma } from "@/lib/prisma";
 import { isOwner, requireStaff, stylistScope } from "@/lib/auth-guard";
-import { formatDuration, formatEur } from "@/lib/format";
+import { formatEur } from "@/lib/format";
 import { setAppointmentStatus } from "./actions";
-import { statusClass, statusLabel } from "./status";
+import { statusClass } from "./status";
+import { adminLang } from "@/lib/admin-locale";
+import { bi, fmtDate } from "@/lib/admin-i18n";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/Berlin";
-const TABS = [
-  ["upcoming", "Kommend"],
-  ["past", "Vergangen"],
-  ["cancelled", "Abgesagt"],
-] as const;
-type Tab = (typeof TABS)[number][0];
+const TABS = ["upcoming", "past", "cancelled"] as const;
+type Tab = (typeof TABS)[number];
+
+const T = bi(
+  {
+    tabs: { upcoming: "Kommend", past: "Vergangen", cancelled: "Abgesagt" } as Record<Tab, string>,
+    count: (n: number) => `${n === 200 ? "Die neuesten 200" : n} ${n === 1 ? "Termin" : "Termine"}`,
+    newBooking: "+ Termin eintragen",
+    searchPlaceholder: "Name, E-Mail oder Telefon",
+    search: "Suchen",
+    all: "Alle",
+    nothingFor: (q: string) => `Nichts gefunden für „${q}“.`,
+    none: "Keine Termine.",
+    entered: "eingetragen",
+    from: "ab ",
+    done: "Erledigt",
+    noShow: "Nicht da",
+    move: "Verschieben",
+    cancel: "Absagen",
+    cancelAskMail: "Termin absagen? Die Person bekommt eine E-Mail.",
+    cancelAsk: "Termin absagen?",
+    yesCancel: "Ja, absagen",
+  },
+  {
+    tabs: { upcoming: "القادمة", past: "السابقة", cancelled: "الملغاة" },
+    count: (n: number) => (n === 200 ? "أحدث 200 موعد" : n === 1 ? "موعد واحد" : `${n} مواعيد`),
+    newBooking: "+ إضافة موعد",
+    searchPlaceholder: "الاسم أو البريد أو الهاتف",
+    search: "بحث",
+    all: "الكل",
+    nothingFor: (q: string) => `لا توجد نتائج لـ «${q}».`,
+    none: "لا توجد مواعيد.",
+    entered: "أُضيف يدوياً",
+    from: "من ",
+    done: "تم",
+    noShow: "لم يحضر",
+    move: "تغيير الموعد",
+    cancel: "إلغاء",
+    cancelAskMail: "إلغاء الموعد؟ سيصل الزبون بريد إلكتروني بذلك.",
+    cancelAsk: "إلغاء الموعد؟",
+    yesCancel: "نعم، ألغِ الموعد",
+  },
+);
 
 export default async function AppointmentsAdminPage({
   searchParams,
@@ -25,7 +64,9 @@ export default async function AppointmentsAdminPage({
   const staff = await requireStaff();
   const owner = isOwner(staff);
   const sp = await searchParams;
-  const tab: Tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as Tab) : "upcoming";
+  const tab: Tab = TABS.some((k) => k === sp.tab) ? (sp.tab as Tab) : "upcoming";
+  const { locale, c } = await adminLang();
+  const t = T[locale];
   const q = (sp.q ?? "").trim().slice(0, 100);
   const startOfToday = DateTime.now().setZone(TZ).startOf("day").toUTC().toJSDate();
 
@@ -80,38 +121,38 @@ export default async function AppointmentsAdminPage({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Termine</h1>
+          <h1 className="text-2xl font-semibold">{c.nav.appointments}</h1>
           <p className="mt-1 text-sm text-neutral-500">
-            {appts.length === 200 ? "Die neuesten 200" : appts.length} {appts.length === 1 ? "Termin" : "Termine"}
+            {t.count(appts.length)}
           </p>
         </div>
         <Link href="/admin/appointments/new" className="shrink-0 rounded-full bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600">
-          + Termin eintragen
+          {t.newBooking}
         </Link>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {TABS.map(([k, label]) => (
+        {TABS.map((k) => (
           <Link key={k} href={link({ tab: k })} className={chip(tab === k)}>
-            {label}
+            {t.tabs[k]}
           </Link>
         ))}
-        <form action="/admin/appointments" className="ml-auto flex w-full gap-2 sm:w-auto">
+        <form action="/admin/appointments" className="ms-auto flex w-full gap-2 sm:w-auto">
           {tab !== "upcoming" && <input type="hidden" name="tab" value={tab} />}
           {sp.barber && <input type="hidden" name="barber" value={sp.barber} />}
           <input
             name="q"
             defaultValue={q}
-            placeholder="Name, E-Mail oder Telefon"
+            placeholder={t.searchPlaceholder}
             className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm sm:w-64"
           />
-          <button className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-100">Suchen</button>
+          <button className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm hover:bg-neutral-100">{t.search}</button>
         </form>
       </div>
       {owner && (
       <div className="mt-2 flex flex-wrap gap-1.5">
         <Link href={link({ barber: undefined })} className={chip(!sp.barber)}>
-          Alle
+          {t.all}
         </Link>
         {barbers.map((b) => (
           <Link key={b.id} href={link({ barber: b.id })} className={chip(sp.barber === b.id)}>
@@ -122,12 +163,12 @@ export default async function AppointmentsAdminPage({
       )}
 
       <div className="mt-6 space-y-5">
-        {appts.length === 0 && <p className="text-sm text-neutral-400">{q ? `Nichts gefunden für „${q}“.` : "Keine Termine."}</p>}
+        {appts.length === 0 && <p className="text-sm text-neutral-400">{q ? t.nothingFor(q) : t.none}</p>}
         {[...days].map(([day, list]) => (
           <section key={day} className="rounded-2xl border border-neutral-200 bg-white">
             {/* No overflow-hidden on this card: it would clip the "Absagen" confirmation popover. */}
             <div className="rounded-t-2xl border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-sm font-medium text-neutral-700">
-              {DateTime.fromISO(day, { zone: TZ }).setLocale("de").toFormat("cccc, d. LLLL yyyy")}
+              {fmtDate(DateTime.fromISO(day, { zone: TZ }), locale, "dayYear")}
             </div>
             <ul className="divide-y divide-neutral-100">
               {list.map((a) => {
@@ -141,8 +182,8 @@ export default async function AppointmentsAdminPage({
                           {hm(a.startAt)}–{hm(a.endAt)}
                         </span>
                         <span className="text-sm text-neutral-600">{a.stylist.name}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-xs ${statusClass[a.status] ?? ""}`}>{statusLabel[a.status] ?? a.status}</span>
-                        {a.source === "ADMIN" && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-500">eingetragen</span>}
+                        <span className={`rounded-full px-2 py-0.5 text-xs ${statusClass[a.status] ?? ""}`}>{c.status[a.status] ?? a.status}</span>
+                        {a.source === "ADMIN" && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-500">{t.entered}</span>}
                       </div>
                       <div className="mt-0.5 text-sm">
                         <Link href={`/admin/appointments/${a.id}`} className="font-medium hover:text-orange-700 hover:underline">
@@ -160,7 +201,7 @@ export default async function AppointmentsAdminPage({
                           {a.customerPhone && (
                             <>
                               {" · "}
-                              <a href={`tel:${a.customerPhone.replace(/[^\d+]/g, "")}`} className="hover:underline">
+                              <a href={`tel:${a.customerPhone.replace(/[^\d+]/g, "")}`} className="hover:underline" dir="ltr">
                                 {a.customerPhone}
                               </a>
                             </>
@@ -169,8 +210,8 @@ export default async function AppointmentsAdminPage({
                       </div>
                       <div className="text-sm text-neutral-500">
                         {a.items.map((i) => i.nameSnapshot + (i.variantLabelSnapshot && i.variantLabelSnapshot !== "Standard" ? ` (${i.variantLabelSnapshot})` : "")).join(", ")} ·{" "}
-                        {a.priceIsFrom ? "ab " : ""}
-                        {formatEur(a.totalPriceCents)} · {formatDuration(a.totalDurationMinutes)}
+                        {a.priceIsFrom ? t.from : ""}
+                        {formatEur(a.totalPriceCents)} · {c.duration(a.totalDurationMinutes)}
                       </div>
                       {a.customerNote && <div className="mt-1 text-sm italic text-neutral-600">„{a.customerNote}“</div>}
                       {a.adminNote && <div className="mt-0.5 line-clamp-1 text-xs text-neutral-500">📝 {a.adminNote}</div>}
@@ -179,23 +220,23 @@ export default async function AppointmentsAdminPage({
                       <div className="flex flex-wrap items-center gap-1.5">
                         {started ? (
                           <>
-                            <StatusButton id={a.id} status="COMPLETED" label="Erledigt" />
-                            <StatusButton id={a.id} status="NO_SHOW" label="Nicht da" />
+                            <StatusButton id={a.id} status="COMPLETED" label={t.done} />
+                            <StatusButton id={a.id} status="NO_SHOW" label={t.noShow} />
                           </>
                         ) : (
                           <Link href={`/admin/appointments/${a.id}/move`} className={btn}>
-                            Verschieben
+                            {t.move}
                           </Link>
                         )}
                         {/* Cancelling emails the customer, so it takes a second tap. */}
                         <details className="group relative">
-                          <summary className={`${btn} cursor-pointer list-none text-red-700 [&::-webkit-details-marker]:hidden`}>Absagen</summary>
-                          <div className="absolute right-0 z-10 mt-1 w-56 rounded-lg border border-neutral-200 bg-white p-3 text-xs shadow-lg">
-                            <p>{a.customerEmail ? "Termin absagen? Die Person bekommt eine E-Mail." : "Termin absagen?"}</p>
+                          <summary className={`${btn} cursor-pointer list-none text-red-700 [&::-webkit-details-marker]:hidden`}>{t.cancel}</summary>
+                          <div className="absolute end-0 z-10 mt-1 w-56 rounded-lg border border-neutral-200 bg-white p-3 text-xs shadow-lg">
+                            <p>{a.customerEmail ? t.cancelAskMail : t.cancelAsk}</p>
                             <form action={setAppointmentStatus} className="mt-2">
                               <input type="hidden" name="id" value={a.id} />
                               <input type="hidden" name="status" value="CANCELLED" />
-                              <button className="rounded bg-red-600 px-2.5 py-1 font-medium text-white hover:bg-red-700">Ja, absagen</button>
+                              <button className="rounded bg-red-600 px-2.5 py-1 font-medium text-white hover:bg-red-700">{t.yesCancel}</button>
                             </form>
                           </div>
                         </details>

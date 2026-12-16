@@ -9,7 +9,6 @@ export function monthRange(month?: string) {
   const start = (month && /^\d{4}-\d{2}$/.test(month) ? DateTime.fromISO(`${month}-01`, { zone: TZ }) : DateTime.now().setZone(TZ)).startOf("month");
   return {
     key: start.toFormat("yyyy-MM"),
-    label: start.setLocale("de").toFormat("LLLL yyyy"),
     from: start.toUTC().toJSDate(),
     to: start.plus({ months: 1 }).toUTC().toJSDate(),
     prev: start.minus({ months: 1 }).toFormat("yyyy-MM"),

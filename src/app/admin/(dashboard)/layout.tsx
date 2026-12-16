@@ -2,24 +2,27 @@ import Link from "next/link";
 import { isOwner, requireStaff } from "@/lib/auth-guard";
 import { signOut } from "@/auth";
 import { AdminMobileMenu } from "@/components/admin-mobile-menu";
+import { AdminLangSwitch, AdminLocaleProvider } from "@/components/admin-lang-switch";
+import { adminLang } from "@/lib/admin-locale";
+import { adminDir } from "@/lib/admin-i18n";
 
 // Nav links use prefetch={true}: the whole page (data included) is loaded in
 // the background, so switching tabs needs no server round trip and no loading
 // skeleton (which React keeps on screen for at least 300 ms once shown).
 // `owner: true` = only the owner sees it (barbers only work with their own bookings).
 const allNav = [
-  { href: "/admin", label: "Übersicht" },
-  { href: "/admin/appointments", label: "Termine" },
-  { href: "/admin/calendar", label: "Kalender" },
-  { href: "/admin/time-off", label: "Zeit blockieren" },
-  { href: "/admin/services", label: "Leistungen", owner: true },
-  { href: "/admin/barbers", label: "Friseure", owner: true },
-  { href: "/admin/team", label: "Team-Zugänge", owner: true },
-  { href: "/admin/reports", label: "Auswertung", owner: true },
-  { href: "/admin/reviews", label: "Bewertungen", owner: true },
-  { href: "/admin/settings", label: "Einstellungen", owner: true },
-  { href: "/admin/account", label: "Mein Konto" },
-];
+  { href: "/admin", key: "home" },
+  { href: "/admin/appointments", key: "appointments" },
+  { href: "/admin/calendar", key: "calendar" },
+  { href: "/admin/time-off", key: "timeOff" },
+  { href: "/admin/services", key: "services", owner: true },
+  { href: "/admin/barbers", key: "barbers", owner: true },
+  { href: "/admin/team", key: "team", owner: true },
+  { href: "/admin/reports", key: "reports", owner: true },
+  { href: "/admin/reviews", key: "reviews", owner: true },
+  { href: "/admin/settings", key: "settings", owner: true },
+  { href: "/admin/account", key: "account" },
+] as const;
 
 export default async function AdminLayout({
   children,
@@ -27,7 +30,10 @@ export default async function AdminLayout({
   children: React.ReactNode;
 }) {
   const staff = await requireStaff();
-  const nav = allNav.filter((item) => !item.owner || isOwner(staff));
+  const { locale, c } = await adminLang();
+  const nav = allNav
+    .filter((item) => !("owner" in item) || isOwner(staff))
+    .map((item) => ({ href: item.href, label: c.nav[item.key] }));
 
   async function doSignOut() {
     "use server";
@@ -35,7 +41,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-neutral-50 text-neutral-900">
+    // dir="rtl" in Arabic mirrors the whole layout (menus, rows, text alignment).
+    <div dir={adminDir(locale)} lang={locale} className="min-h-screen bg-neutral-50 text-neutral-900">
+      <AdminLocaleProvider locale={locale}>
       <header className="border-b border-neutral-200 bg-white">
         <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-3">
           <Link href="/admin" className="font-semibold">
@@ -49,10 +57,12 @@ export default async function AdminLayout({
             ))}
           </nav>
           {/* Phones, tablets, small laptops: a menu button that opens a vertical list. */}
-          <AdminMobileMenu className="group xl:hidden">
+          <div className="flex items-center gap-2 xl:hidden">
+          <AdminLangSwitch locale={locale} />
+          <AdminMobileMenu className="group">
             <summary className="cursor-pointer list-none rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 [&::-webkit-details-marker]:hidden">
-              <span className="group-open:hidden">☰ Menü</span>
-              <span className="hidden group-open:inline">✕ Schließen</span>
+              <span className="group-open:hidden">{c.menu}</span>
+              <span className="hidden group-open:inline">{c.close}</span>
             </summary>
             <nav className="absolute inset-x-0 top-full z-20 border-b border-neutral-200 bg-white px-4 py-2 shadow-lg">
               {nav.map((item) => (
@@ -67,28 +77,31 @@ export default async function AdminLayout({
               ))}
               <form action={doSignOut} className="py-3">
                 <button type="submit" className="text-base text-red-700">
-                  Abmelden
+                  {c.signOut}
                 </button>
               </form>
             </nav>
           </AdminMobileMenu>
+          </div>
           <div className="hidden items-center gap-3 text-sm text-neutral-500 xl:flex">
             <span className="hidden xl:inline">
               {staff.name}
-              {!isOwner(staff) && " · Friseur:in"}
+              {!isOwner(staff) && ` · ${c.barber}`}
             </span>
+            <AdminLangSwitch locale={locale} />
             <form action={doSignOut}>
               <button
                 type="submit"
                 className="rounded-lg border border-neutral-300 px-3 py-1.5 text-neutral-700 hover:bg-neutral-100"
               >
-                Abmelden
+                {c.signOut}
               </button>
             </form>
           </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      </AdminLocaleProvider>
     </div>
   );
 }
