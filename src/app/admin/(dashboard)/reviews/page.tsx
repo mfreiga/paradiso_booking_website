@@ -1,12 +1,27 @@
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { setReviewStatus, deleteReview } from "./actions";
+import { adminLang } from "@/lib/admin-locale";
+import { bi } from "@/lib/admin-i18n";
 
-const statusLabel: Record<string, string> = {
-  PENDING: "Offen",
-  PUBLISHED: "Veröffentlicht",
-  HIDDEN: "Verborgen",
-};
+const T = bi(
+  {
+    status: { PENDING: "Offen", PUBLISHED: "Veröffentlicht", HIDDEN: "Verborgen" } as Record<string, string>,
+    summary: (open: number, all: number) => `${open} offen · ${all} gesamt. Veröffentlichte Bewertungen erscheinen bei der Buchung.`,
+    none: "Noch keine Bewertungen.",
+    publish: "Veröffentlichen",
+    hide: "Verbergen",
+    del: "Löschen",
+  },
+  {
+    status: { PENDING: "بانتظار المراجعة", PUBLISHED: "منشور", HIDDEN: "مخفي" },
+    summary: (open: number, all: number) => `${open} بانتظار المراجعة · ${all} المجموع. التقييمات المنشورة تظهر في صفحة الحجز.`,
+    none: "لا توجد تقييمات بعد.",
+    publish: "نشر",
+    hide: "إخفاء",
+    del: "حذف",
+  },
+);
 const statusClass: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   PUBLISHED: "bg-green-100 text-green-800",
@@ -16,6 +31,8 @@ const rank: Record<string, number> = { PENDING: 0, PUBLISHED: 1, HIDDEN: 2 };
 
 export default async function ReviewsAdminPage() {
   await requireAdmin();
+  const { locale, c } = await adminLang();
+  const t = T[locale];
   const reviews = await prisma.review.findMany({
     include: { stylist: { select: { name: true } } },
     orderBy: { createdAt: "desc" },
@@ -25,15 +42,14 @@ export default async function ReviewsAdminPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Bewertungen</h1>
+      <h1 className="text-2xl font-semibold">{c.nav.reviews}</h1>
       <p className="mt-1 text-sm text-neutral-500">
-        {pending} offen · {reviews.length} gesamt. Veröffentlichte Bewertungen
-        erscheinen bei der Buchung.
+        {t.summary(pending, reviews.length)}
       </p>
 
       <div className="mt-6 space-y-3">
         {reviews.length === 0 && (
-          <p className="text-sm text-neutral-400">Noch keine Bewertungen.</p>
+          <p className="text-sm text-neutral-400">{t.none}</p>
         )}
         {reviews.map((r) => (
           <div key={r.id} className="rounded-2xl border border-neutral-200 bg-white p-4">
@@ -48,20 +64,20 @@ export default async function ReviewsAdminPage() {
                 <span
                   className={`rounded-full px-2 py-0.5 text-xs ${statusClass[r.status] ?? ""}`}
                 >
-                  {statusLabel[r.status] ?? r.status}
+                  {t.status[r.status] ?? r.status}
                 </span>
               </div>
               <div className="flex items-center gap-1.5">
                 {r.status !== "PUBLISHED" && (
-                  <StatusBtn id={r.id} status="PUBLISHED" label="Veröffentlichen" />
+                  <StatusBtn id={r.id} status="PUBLISHED" label={t.publish} />
                 )}
                 {r.status !== "HIDDEN" && (
-                  <StatusBtn id={r.id} status="HIDDEN" label="Verbergen" />
+                  <StatusBtn id={r.id} status="HIDDEN" label={t.hide} />
                 )}
                 <form action={deleteReview}>
                   <input type="hidden" name="id" value={r.id} />
                   <button className="rounded border border-red-300 px-2.5 py-1 text-xs text-red-700 hover:bg-red-50">
-                    Löschen
+                    {t.del}
                   </button>
                 </form>
               </div>

@@ -13,7 +13,7 @@ export default function Loading() {
         <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
         <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
       </div>
-      <span className="sr-only">Lädt …</span>
+      <span className="sr-only">Lädt … · جارٍ التحميل …</span>
     </div>
   );
 }

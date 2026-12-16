@@ -3,6 +3,23 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { uploadBarberPhoto } from "@/app/admin/(dashboard)/barbers/actions";
+import { bi } from "@/lib/admin-i18n";
+import { useAdminLocale } from "@/components/admin-lang-switch";
+
+const T = bi(
+  {
+    unreadable: "Das Bild konnte nicht gelesen werden. Bitte ein anderes Foto versuchen.",
+    uploading: "Wird hochgeladen…",
+    replace: "Foto ersetzen",
+    upload: "Foto hochladen",
+  },
+  {
+    unreadable: "تعذّرت قراءة الصورة. يرجى تجربة صورة أخرى.",
+    uploading: "جارٍ الرفع…",
+    replace: "تغيير الصورة",
+    upload: "رفع صورة",
+  },
+);
 
 const MAX_SIDE = 800;
 
@@ -21,6 +38,7 @@ async function resize(file: File): Promise<Blob> {
 }
 
 export function BarberPhotoUpload({ stylistId, hasPhoto }: { stylistId: string; hasPhoto: boolean }) {
+  const t = T[useAdminLocale()];
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +59,7 @@ export function BarberPhotoUpload({ stylistId, hasPhoto }: { stylistId: string; 
         if (!res.ok) setError(res.error);
         else router.refresh();
       } catch {
-        setError("Das Bild konnte nicht gelesen werden. Bitte ein anderes Foto versuchen.");
+        setError(t.unreadable);
       }
     });
   }
@@ -55,7 +73,7 @@ export function BarberPhotoUpload({ stylistId, hasPhoto }: { stylistId: string; 
         onClick={() => input.current?.click()}
         className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-100 disabled:opacity-50"
       >
-        {pending ? "Wird hochgeladen…" : hasPhoto ? "Foto ersetzen" : "Foto hochladen"}
+        {pending ? t.uploading : hasPhoto ? t.replace : t.upload}
       </button>
       {error && <p className="mt-2 text-sm text-red-700">{error}</p>}
     </div>

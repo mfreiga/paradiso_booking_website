@@ -2,11 +2,12 @@ import Link from "next/link";
 import { DateTime } from "luxon";
 import { prisma } from "@/lib/prisma";
 import { isOwner, requireStaff } from "@/lib/auth-guard";
+import { adminLang } from "@/lib/admin-locale";
+import { bi, fmtDate } from "@/lib/admin-i18n";
 
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/Berlin";
-const DAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const statusClass: Record<string, string> = {
   PENDING: "border-amber-300 bg-amber-50",
   CONFIRMED: "border-green-300 bg-green-50",
@@ -16,12 +17,49 @@ const statusClass: Record<string, string> = {
 };
 const PX_PER_MIN = 1.1;
 
+const T = bi(
+  {
+    allDay: "ganztägig",
+    week: (from: string, to: string) => `Woche vom ${from} bis ${to}`,
+    newAppt: "+ Termin",
+    back: "Zurück",
+    forward: "Weiter",
+    today: "Heute",
+    day: "Tag",
+    weekTab: "Woche",
+    all: "Alle",
+    free: "frei",
+    off: "frei",
+    noAppts: "Keine Termine",
+    pause: "Pause",
+    blocked: "blockiert",
+  },
+  {
+    allDay: "طوال اليوم",
+    week: (from: string, to: string) => `الأسبوع من ${from} إلى ${to}`,
+    newAppt: "+ موعد",
+    back: "السابق",
+    forward: "التالي",
+    today: "اليوم",
+    day: "يوم",
+    weekTab: "أسبوع",
+    all: "الكل",
+    free: "فارغ",
+    off: "عطلة",
+    noAppts: "لا توجد مواعيد",
+    pause: "استراحة",
+    blocked: "محجوب",
+  },
+);
+
 type Search = { view?: string; week?: string; date?: string; barber?: string };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<Search> }) {
   const staff = await requireStaff();
   const owner = isOwner(staff);
   const sp = await searchParams;
+  const { locale, c } = await adminLang();
+  const t = T[locale];
   const view = sp.view === "day" ? "day" : "week";
   const today = DateTime.now().setZone(TZ);
   const parse = (s?: string) => {
@@ -88,18 +126,18 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     if (e <= s) return null;
     const startMin = s.hour * 60 + s.minute;
     const endMin = e.hasSame(s, "day") ? e.hour * 60 + e.minute : 1440;
-    return { startMin, endMin, allDay: endMin - startMin >= 1440, label: endMin - startMin >= 1440 ? "ganztägig" : `${s.toFormat("HH:mm")}–${endMin === 1440 ? "24:00" : e.toFormat("HH:mm")}` };
+    return { startMin, endMin, allDay: endMin - startMin >= 1440, label: endMin - startMin >= 1440 ? t.allDay : `${s.toFormat("HH:mm")}–${endMin === 1440 ? "24:00" : e.toFormat("HH:mm")}` };
   };
 
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">Kalender</h1>
+          <h1 className="text-2xl font-semibold">{c.nav.calendar}</h1>
           <p className="mt-1 text-sm text-neutral-500">
             {view === "day"
-              ? day.setLocale("de").toFormat("cccc, d. LLLL yyyy")
-              : `Woche vom ${rangeStart.toFormat("dd.MM.")} bis ${rangeStart.plus({ days: 6 }).toFormat("dd.MM.yyyy")}`}
+              ? fmtDate(day, locale, "dayYear")
+              : t.week(fmtDate(rangeStart, locale, "dm"), fmtDate(rangeStart.plus({ days: 6 }), locale, "dmy"))}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -107,37 +145,37 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             href={`/admin/appointments/new${view === "day" ? `?date=${day.toISODate()}${owner && sp.barber ? `&barber=${sp.barber}` : ""}` : ""}`}
             className="rounded-lg bg-orange-500 px-3 py-1.5 font-medium text-white hover:bg-orange-600"
           >
-            + Termin
+            {t.newAppt}
           </Link>
           <Link href="/admin/time-off" className={btn}>
-            Zeit blockieren
+            {c.nav.timeOff}
           </Link>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm">
-          <Link href={nav(prev)} className={btn} aria-label="Zurück">
-            ←
+          <Link href={nav(prev)} className={btn} aria-label={t.back}>
+            {c.prev}
           </Link>
           <Link href={view === "day" ? href({ date: today.toISODate()! }) : href({ week: undefined })} className={btn}>
-            Heute
+            {t.today}
           </Link>
-          <Link href={nav(next)} className={btn} aria-label="Weiter">
-            →
+          <Link href={nav(next)} className={btn} aria-label={t.forward}>
+            {c.next}
           </Link>
           <span className="mx-1 h-6 w-px bg-neutral-200" />
           <Link href={href({ view: "day", date: (view === "day" ? day : today).toISODate()! })} className={chip(view === "day")}>
-            Tag
+            {t.day}
           </Link>
           <Link href={href({ view: "week", week: rangeStart.toISODate()! })} className={chip(view === "week")}>
-            Woche
+            {t.weekTab}
           </Link>
         </div>
         {owner && (
           <div className="flex flex-wrap gap-1.5">
             <Link href={href({ barber: undefined })} className={chip(!sp.barber)}>
-              Alle
+              {t.all}
             </Link>
             {stylists.map((s) => (
               <Link key={s.id} href={href({ barber: s.id })} className={chip(sp.barber === s.id)}>
@@ -164,7 +202,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   className={`mb-2 flex items-center justify-between rounded-lg px-2 py-1 text-sm font-medium hover:ring-1 hover:ring-neutral-300 ${isToday ? "bg-orange-100 text-orange-800" : "bg-neutral-100 text-neutral-600"}`}
                 >
                   <span>
-                    {DAY_LABELS[d.weekday - 1]} {d.toFormat("dd.MM.")}
+                    {c.weekdaysShort[d.weekday]} {fmtDate(d, locale, "dm")}
                   </span>
                   <span className="text-xs font-normal">{list.filter((a) => a.status !== "CANCELLED").length || ""}</span>
                 </Link>
@@ -175,7 +213,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       {o.reason ? ` · ${o.reason}` : ""}
                     </Link>
                   ))}
-                  {list.length === 0 && dayOffs.length === 0 && <p className="px-1 text-xs text-neutral-300">frei</p>}
+                  {list.length === 0 && dayOffs.length === 0 && <p className="px-1 text-xs text-neutral-300">{t.free}</p>}
                   {list.map((a) => (
                     <Link key={a.id} href={`/admin/appointments/${a.id}`} className={`block rounded-lg border p-2 text-xs transition hover:shadow ${statusClass[a.status] ?? "border-neutral-200"}`}>
                       <div className="font-medium">
@@ -233,7 +271,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                 <div className="mb-2 flex items-baseline justify-between">
                   <span className="font-medium">{s.name}</span>
                   <span className="text-xs text-neutral-400">
-                    {works.length ? works.map((w) => `${hm2(w.startMinutes)}–${hm2(w.endMinutes)}`).join(", ") : "frei"}
+                    {works.length ? works.map((w) => `${hm2(w.startMinutes)}–${hm2(w.endMinutes)}`).join(", ") : t.off}
                   </span>
                 </div>
                 <div className="space-y-1.5">
@@ -243,7 +281,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       {o.reason ? ` · ${o.reason}` : ""}
                     </div>
                   ))}
-                  {list.length === 0 && blocks.length === 0 && <p className="text-xs text-neutral-300">Keine Termine</p>}
+                  {list.length === 0 && blocks.length === 0 && <p className="text-xs text-neutral-300">{t.noAppts}</p>}
                   {list.map((a) => (
                     <Link key={a.id} href={`/admin/appointments/${a.id}`} className={`block rounded-lg border px-2 py-1.5 text-xs ${statusClass[a.status] ?? ""}`}>
                       <span className="font-medium">
@@ -264,7 +302,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <div className="grid border-b border-neutral-200" style={{ gridTemplateColumns: `3.5rem repeat(${shown.length}, minmax(0, 1fr))` }}>
             <div />
             {shown.map((s) => (
-              <div key={s.id} className="border-l border-neutral-200 px-2 py-2 text-center text-sm font-medium">
+              <div key={s.id} className="border-s border-neutral-200 px-2 py-2 text-center text-sm font-medium">
                 {s.name}
               </div>
             ))}
@@ -273,7 +311,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             {/* hour lines + labels */}
             {hours.map((h) => (
               <div key={h} className="pointer-events-none absolute inset-x-0 border-t border-neutral-100" style={{ top: top(h) }}>
-                <span className="absolute -top-2 left-1 bg-white px-1 text-[10px] text-neutral-400">{String(h / 60).padStart(2, "0")}:00</span>
+                <span className="absolute -top-2 start-1 bg-white px-1 text-[10px] text-neutral-400">{String(h / 60).padStart(2, "0")}:00</span>
               </div>
             ))}
             {nowMin !== null && nowMin >= gridStart && nowMin <= gridEnd && (
@@ -283,7 +321,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             {shown.map((s) => {
               const works = blocksOf(s);
               return (
-                <div key={s.id} className="relative border-l border-neutral-200">
+                <div key={s.id} className="relative border-s border-neutral-200">
                   {/* outside working hours (and breaks between blocks) = grey */}
                   {works.length === 0 ? (
                     <div className="absolute inset-0 bg-neutral-100/80" />
@@ -296,7 +334,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                           className="absolute inset-x-0 bg-neutral-100/80 text-center text-[10px] text-neutral-400"
                           style={{ top: top(works[i].endMinutes), height: top(w.startMinutes) - top(works[i].endMinutes) }}
                         >
-                          Pause
+                          {t.pause}
                         </div>
                       ))}
                       <div className="absolute inset-x-0 bottom-0 bg-neutral-100/80" style={{ top: top(works[works.length - 1].endMinutes) }} />
@@ -315,7 +353,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                         className="absolute inset-x-1 overflow-hidden rounded-md border border-dashed border-neutral-400 bg-[repeating-linear-gradient(45deg,#f5f5f5,#f5f5f5_6px,#e5e5e5_6px,#e5e5e5_12px)] p-1 text-[11px] text-neutral-600"
                         style={{ top: top(span.startMin), height: Math.max(18, top(Math.min(span.endMin, gridEnd)) - top(span.startMin)) }}
                       >
-                        🚫 {o.reason ?? "blockiert"}
+                        🚫 {o.reason ?? t.blocked}
                       </Link>
                     ))}
                   {appts

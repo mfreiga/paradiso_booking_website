@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireStaff } from "@/lib/auth-guard";
 import { notifyUserDevices } from "@/lib/push";
+import { getAdminLocale } from "@/lib/admin-locale";
 
 // Phone notifications are per person: a device belongs to whoever switched it
 // on (barbers then only get news about their own bookings, see lib/push.ts).
@@ -32,5 +33,9 @@ export async function removePushSubscription(endpoint: string) {
 
 export async function sendTestPush() {
   const staff = await requireStaff();
-  await notifyUserDevices(ownerOf(staff), { title: "Paradiso", body: "Test: Benachrichtigungen funktionieren.", url: "/admin" });
+  await notifyUserDevices(ownerOf(staff), {
+    title: "Paradiso",
+    body: (await getAdminLocale()) === "ar" ? "تجربة: الإشعارات تعمل." : "Test: Benachrichtigungen funktionieren.",
+    url: "/admin",
+  });
 }

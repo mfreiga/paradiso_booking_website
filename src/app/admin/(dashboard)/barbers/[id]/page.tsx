@@ -1,16 +1,61 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { DateTime } from "luxon";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { BarberPhotoUpload } from "@/components/barber-photo-upload";
 import { deleteBarber, removeBarberPhoto, saveBarber, toggleBarberActive } from "../actions";
 import { BarberProfileFields, WorkingHoursFields } from "../barber-fields";
+import { adminLang } from "@/lib/admin-locale";
+import { bi, fmtDate } from "@/lib/admin-i18n";
 
 export const dynamic = "force-dynamic";
 
-const genderLabel: Record<string, string> = { MEN: "Herren", WOMEN: "Damen", UNISEX: "Alle" };
+const T = bi(
+  {
+    back: "Friseure",
+    gender: { MEN: "Herren", WOMEN: "Damen", UNISEX: "Alle" } as Record<string, string>,
+    deactivate: "Deaktivieren (nicht mehr buchbar)",
+    activate: "Aktivieren",
+    upcoming: (name: string, n: number) => `${name} hat noch ${n} ${n === 1 ? "kommenden Termin" : "kommende Termine"}.`,
+    warn1: (name: string) =>
+      `Nach dem Deaktivieren kann niemand mehr neu bei ${name} buchen, die bestehenden Termine bleiben aber. Verschieben oder absagen kannst du sie unter `,
+    warn2: ".",
+    deactivateAnyway: "Trotzdem deaktivieren",
+    created: "Angelegt. Jetzt noch ein Foto hochladen und die Leistungen prüfen.",
+    saved: "Gespeichert.",
+    nameError: "Bitte einen Namen eingeben.",
+    inUse: "Löschen geht nicht, weil es schon Termine gibt. Bitte stattdessen deaktivieren.",
+    photo: "Foto",
+    photoHint: "Am besten ein Porträt im Hochformat. Wird automatisch verkleinert.",
+    removePhoto: "Entfernen",
+    services: (n: number) => `Leistungen (${n})`,
+    servicesHint: (name: string) => `Nur angehakte Leistungen können bei ${name} gebucht werden.`,
+    del: "Friseur:in löschen",
+    delHint: "(nur möglich, solange es keine Termine gibt)",
+  },
+  {
+    back: "الحلاقون",
+    gender: { MEN: "رجال", WOMEN: "نساء", UNISEX: "الكل" },
+    deactivate: "إيقاف (لا يمكن الحجز بعدها)",
+    activate: "تفعيل",
+    upcoming: (name: string, n: number) => (n === 1 ? `عند ${name} موعد قادم واحد.` : `عند ${name} ${n} مواعيد قادمة.`),
+    warn1: (name: string) => `بعد الإيقاف لا يمكن لأحد أن يحجز عند ${name} من جديد، لكن المواعيد الموجودة تبقى. يمكنك تغييرها أو إلغاؤها في `,
+    warn2: ".",
+    deactivateAnyway: "إيقاف على أي حال",
+    created: "تمت الإضافة. الآن ارفع صورة وراجع الخدمات.",
+    saved: "تم الحفظ.",
+    nameError: "يرجى كتابة الاسم.",
+    inUse: "لا يمكن الحذف لأن هناك مواعيد. يرجى الإيقاف بدلاً من ذلك.",
+    photo: "الصورة",
+    photoHint: "الأفضل صورة شخصية بالطول. تُصغَّر تلقائياً.",
+    removePhoto: "حذف",
+    services: (n: number) => `الخدمات (${n})`,
+    servicesHint: (name: string) => `فقط الخدمات المعلّمة يمكن حجزها عند ${name}.`,
+    del: "حذف الحلاق",
+    delHint: "(ممكن فقط ما دام لا توجد مواعيد)",
+  },
+);
 
 export default async function EditBarberPage({
   params,
@@ -22,6 +67,8 @@ export default async function EditBarberPage({
   await requireAdmin();
   const { id } = await params;
   const sp = await searchParams;
+  const { locale, c } = await adminLang();
+  const t = T[locale];
 
   const [barber, categories, bookings, upcoming] = await Promise.all([
     prisma.stylist.findUnique({
@@ -62,7 +109,7 @@ export default async function EditBarberPage({
   return (
     <div className="max-w-3xl">
       <Link href="/admin/barbers" className="text-sm text-neutral-500 hover:text-neutral-900">
-        ← Friseure
+        {c.back} {t.back}
       </Link>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">{barber.name}</h1>
@@ -70,7 +117,7 @@ export default async function EditBarberPage({
           <input type="hidden" name="id" value={barber.id} />
           <input type="hidden" name="next" value={String(!barber.isActive)} />
           <button className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm text-neutral-700 hover:bg-neutral-100">
-            {barber.isActive ? "Deaktivieren (nicht mehr buchbar)" : "Aktivieren"}
+            {barber.isActive ? t.deactivate : t.activate}
           </button>
         </form>
       </div>
@@ -78,20 +125,19 @@ export default async function EditBarberPage({
       {sp.warn && upcoming.length > 0 && (
         <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-medium">
-            {barber.name} hat noch {upcoming.length} {upcoming.length === 1 ? "kommenden Termin" : "kommende Termine"}.
+            {t.upcoming(barber.name, upcoming.length)}
           </p>
           <p className="mt-1">
-            Nach dem Deaktivieren kann niemand mehr neu bei {barber.name} buchen, die bestehenden Termine bleiben aber.
-            Verschieben oder absagen kannst du sie unter{" "}
+            {t.warn1(barber.name)}
             <Link href={`/admin/appointments?barber=${barber.id}`} className="underline">
-              Termine
+              {c.nav.appointments}
             </Link>
-            .
+            {t.warn2}
           </p>
-          <ul className="mt-2 list-disc pl-5">
+          <ul className="mt-2 list-disc ps-5">
             {upcoming.slice(0, 8).map((a) => (
               <li key={a.id}>
-                {DateTime.fromJSDate(a.startAt).setZone("Europe/Berlin").setLocale("de").toFormat("ccc dd.MM., HH:mm")} · {a.customerName}
+                {fmtDate(a.startAt, locale, "wdTime")} · {a.customerName}
               </li>
             ))}
           </ul>
@@ -99,20 +145,20 @@ export default async function EditBarberPage({
             <input type="hidden" name="id" value={barber.id} />
             <input type="hidden" name="next" value="false" />
             <input type="hidden" name="confirm" value="1" />
-            <button className="rounded-lg bg-amber-600 px-3 py-1.5 font-medium text-white hover:bg-amber-700">Trotzdem deaktivieren</button>
+            <button className="rounded-lg bg-amber-600 px-3 py-1.5 font-medium text-white hover:bg-amber-700">{t.deactivateAnyway}</button>
           </form>
         </div>
       )}
       {sp.created && (
         <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
-          Angelegt. Jetzt noch ein Foto hochladen und die Leistungen prüfen.
+          {t.created}
         </p>
       )}
-      {sp.saved && <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">Gespeichert.</p>}
-      {sp.error === "name" && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">Bitte einen Namen eingeben.</p>}
+      {sp.saved && <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">{t.saved}</p>}
+      {sp.error === "name" && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{t.nameError}</p>}
       {sp.error === "inuse" && (
         <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          Löschen geht nicht, weil es schon Termine gibt. Bitte stattdessen deaktivieren.
+          {t.inUse}
         </p>
       )}
 
@@ -128,15 +174,15 @@ export default async function EditBarberPage({
           )}
         </div>
         <div className="space-y-2">
-          <div className="text-sm font-medium text-neutral-700">Foto</div>
-          <p className="text-xs text-neutral-400">Am besten ein Porträt im Hochformat. Wird automatisch verkleinert.</p>
+          <div className="text-sm font-medium text-neutral-700">{t.photo}</div>
+          <p className="text-xs text-neutral-400">{t.photoHint}</p>
           <div className="flex flex-wrap items-center gap-2">
             <BarberPhotoUpload stylistId={barber.id} hasPhoto={!!barber.photoUrl} />
             {barber.photoUrl && (
               <form action={removeBarberPhoto}>
                 <input type="hidden" name="id" value={barber.id} />
                 <button className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-700 hover:bg-red-50">
-                  Entfernen
+                  {t.removePhoto}
                 </button>
               </form>
             )}
@@ -147,25 +193,25 @@ export default async function EditBarberPage({
       <form action={saveBarber} className="mt-6 space-y-6 rounded-2xl border border-neutral-200 bg-white p-5">
         <input type="hidden" name="id" value={barber.id} />
         <input type="hidden" name="services_present" value="1" />
-        <BarberProfileFields name={barber.name} bio={barber.bio} bioEn={barber.bioEn} gender={barber.gender} />
-        <WorkingHoursFields hours={barber.workingHours} />
+        <BarberProfileFields name={barber.name} bio={barber.bio} bioEn={barber.bioEn} gender={barber.gender} locale={locale} />
+        <WorkingHoursFields hours={barber.workingHours} locale={locale} />
 
         <fieldset>
-          <legend className="text-sm font-medium text-neutral-700">Leistungen ({offered.size})</legend>
-          <p className="text-xs text-neutral-400">Nur angehakte Leistungen können bei {barber.name} gebucht werden.</p>
+          <legend className="text-sm font-medium text-neutral-700">{t.services(offered.size)}</legend>
+          <p className="text-xs text-neutral-400">{t.servicesHint(barber.name)}</p>
           <div className="mt-2 space-y-2">
-            {sorted.map((c) => {
-              const n = c.services.filter((s) => offered.has(s.id)).length;
+            {sorted.map((cat) => {
+              const n = cat.services.filter((s) => offered.has(s.id)).length;
               return (
-                <details key={c.id} open={c.gender === own} className="rounded-lg border border-neutral-200">
+                <details key={cat.id} open={cat.gender === own} className="rounded-lg border border-neutral-200">
                   <summary className="cursor-pointer px-3 py-2 text-sm font-medium">
-                    {c.name}{" "}
+                    {cat.name}{" "}
                     <span className="font-normal text-neutral-400">
-                      · {genderLabel[c.gender]} · {n}/{c.services.length}
+                      · {t.gender[cat.gender]} · {n}/{cat.services.length}
                     </span>
                   </summary>
                   <div className="grid gap-1 border-t border-neutral-100 px-3 py-2 sm:grid-cols-2">
-                    {c.services.map((s) => (
+                    {cat.services.map((s) => (
                       <label key={s.id} className="flex items-center gap-2 py-0.5 text-sm">
                         <input type="checkbox" name="service" value={s.id} defaultChecked={offered.has(s.id)} className="h-4 w-4 accent-orange-500" />
                         {s.name}
@@ -179,15 +225,15 @@ export default async function EditBarberPage({
         </fieldset>
 
         <button className="w-full rounded-full bg-orange-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-orange-600 sm:w-auto">
-          Speichern
+          {c.save}
         </button>
       </form>
 
       {bookings === 0 && (
         <form action={deleteBarber} className="mt-6">
           <input type="hidden" name="id" value={barber.id} />
-          <button className="text-sm text-red-700 underline hover:text-red-900">Friseur:in löschen</button>
-          <span className="ml-2 text-xs text-neutral-400">(nur möglich, solange es keine Termine gibt)</span>
+          <button className="text-sm text-red-700 underline hover:text-red-900">{t.del}</button>
+          <span className="ms-2 text-xs text-neutral-400">{t.delHint}</span>
         </form>
       )}
     </div>

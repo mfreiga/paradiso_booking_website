@@ -6,26 +6,85 @@ import { formatEur } from "@/lib/format";
 import { emailTransport } from "@/lib/email";
 import { setAppointmentStatus } from "./appointments/actions";
 import { msUntil } from "@/lib/time";
+import { adminLang } from "@/lib/admin-locale";
+import { bi, fmtDate } from "@/lib/admin-i18n";
+import { statusClass } from "./appointments/status";
 
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/Berlin";
-const DAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
 const ACTIVE = ["PENDING", "CONFIRMED"] as const;
-const statusLabel: Record<string, string> = {
-  PENDING: "offen",
-  CONFIRMED: "bestätigt",
-  COMPLETED: "erledigt",
-  CANCELLED: "abgesagt",
-  NO_SHOW: "nicht erschienen",
-};
-const statusClass: Record<string, string> = {
-  PENDING: "bg-amber-100 text-amber-800",
-  CONFIRMED: "bg-green-100 text-green-800",
-  COMPLETED: "bg-neutral-200 text-neutral-600",
-  CANCELLED: "bg-red-100 text-red-700",
-  NO_SHOW: "bg-orange-100 text-orange-800",
-};
+
+const T = bi(
+  {
+    todayCount: "Termine heute",
+    thisWeek: "Diese Woche",
+    revenueWeek: "Umsatz Woche (ca.)",
+    myRevenueWeek: "Mein Umsatz Woche (ca.)",
+    reviewsOpen: "Bewertungen offen",
+    title: "Übersicht",
+    hello: (name: string) => `Hallo ${name}`,
+    newBooking: "+ Termin eintragen",
+    unconfirmed: (n: number) =>
+      `${n === 1 ? "Bei 1 Buchung" : `Bei ${n} Buchungen`} ist die Bestätigungs-E-Mail nicht rausgegangen. Bitte die E-Mail-Einstellungen prüfen und die Kund:innen kurz anrufen oder anschreiben (unter `,
+    unconfirmedEnd: ").",
+    ownerOnly: "Diese Seite kann nur der Inhaber öffnen.",
+    noCalendar: "Dein Zugang ist noch keinem Friseur-Kalender zugeordnet. Bitte beim Inhaber melden.",
+    pushTip1: "Tipp: Unter ",
+    pushTip2: " kannst du die App aufs Handy holen und Benachrichtigungen einschalten, dann siehst du neue Buchungen sofort.",
+    emailOff: "E-Mails sind noch nicht eingerichtet: Kund:innen bekommen keine Bestätigung und du keine Info über neue Buchungen.",
+    today: "Heute",
+    dayView: "Tagesansicht",
+    upNext: "Als Nächstes:",
+    at: "bei",
+    noneToday: "Heute keine Termine.",
+    done: "Erledigt",
+    noShow: "Nicht da",
+    newBooked: "Neu gebucht",
+    noOnline: "Noch keine Online-Buchungen.",
+    fresh: "neu",
+    cancelled: "abgesagt",
+    allAppointments: "Alle Termine",
+    weekView: "Wochenansicht",
+    blocked: "Blockiert",
+    manage: "Verwalten",
+    nothingPlanned: "Nichts geplant.",
+  },
+  {
+    todayCount: "مواعيد اليوم",
+    thisWeek: "هذا الأسبوع",
+    revenueWeek: "إيرادات الأسبوع (تقريباً)",
+    myRevenueWeek: "إيراداتي هذا الأسبوع (تقريباً)",
+    reviewsOpen: "تقييمات بانتظار المراجعة",
+    title: "نظرة عامة",
+    hello: (name: string) => `أهلاً ${name}`,
+    newBooking: "+ إضافة موعد",
+    unconfirmed: (n: number) =>
+      `رسالة التأكيد بالبريد الإلكتروني لم تُرسل لـ ${n === 1 ? "حجز واحد" : `${n} حجوزات`}. يرجى فحص إعدادات البريد الإلكتروني والاتصال بالزبائن أو مراسلتهم (في `,
+    unconfirmedEnd: ").",
+    ownerOnly: "هذه الصفحة يفتحها المالك فقط.",
+    noCalendar: "حسابك غير مربوط بتقويم حلاق بعد. يرجى مراجعة المالك.",
+    pushTip1: "نصيحة: في ",
+    pushTip2: " يمكنك تثبيت التطبيق على هاتفك وتفعيل الإشعارات، فترى الحجوزات الجديدة فوراً.",
+    emailOff: "البريد الإلكتروني غير مُعدّ بعد: الزبائن لا يصلهم تأكيد، وأنت لا تصلك أخبار الحجوزات الجديدة.",
+    today: "اليوم",
+    dayView: "عرض اليوم",
+    upNext: "التالي:",
+    at: "عند",
+    noneToday: "لا توجد مواعيد اليوم.",
+    done: "تم",
+    noShow: "لم يحضر",
+    newBooked: "حجوزات جديدة",
+    noOnline: "لا توجد حجوزات أونلاين بعد.",
+    fresh: "جديد",
+    cancelled: "ملغى",
+    allAppointments: "كل المواعيد",
+    weekView: "عرض الأسبوع",
+    blocked: "أوقات محجوبة",
+    manage: "إدارة",
+    nothingPlanned: "لا شيء مخطط.",
+  },
+);
 
 export default async function AdminDashboardPage({
   searchParams,
@@ -36,6 +95,8 @@ export default async function AdminDashboardPage({
   const owner = isOwner(staff);
   const scope = stylistScope(staff); // barbers: their own column only
   const { nur } = await searchParams;
+  const { locale, c } = await adminLang();
+  const t = T[locale];
   const now = DateTime.now().setZone(TZ);
   const todayStart = now.startOf("day");
   const weekStart = now.startOf("week");
@@ -106,10 +167,10 @@ export default async function AdminDashboardPage({
   const blocks = [...blockGroups.values()].slice(0, 4);
 
   const kpis = [
-    { label: "Termine heute", value: String(todayActive.length), href: `/admin/calendar?view=day&date=${todayStart.toISODate()}` },
-    { label: "Diese Woche", value: String(week.length), href: "/admin/calendar" },
-    { label: owner ? "Umsatz Woche (ca.)" : "Mein Umsatz Woche (ca.)", value: formatEur(weekRevenue), href: "/admin/appointments" },
-    ...(owner ? [{ label: "Bewertungen offen", value: String(pendingReviews), href: "/admin/reviews" }] : []),
+    { label: t.todayCount, value: String(todayActive.length), href: `/admin/calendar?view=day&date=${todayStart.toISODate()}` },
+    { label: t.thisWeek, value: String(week.length), href: "/admin/calendar" },
+    { label: owner ? t.revenueWeek : t.myRevenueWeek, value: formatEur(weekRevenue), href: "/admin/appointments" },
+    ...(owner ? [{ label: t.reviewsOpen, value: String(pendingReviews), href: "/admin/reviews" }] : []),
   ];
   const card = "rounded-2xl border border-neutral-200 bg-white p-5";
 
@@ -117,52 +178,51 @@ export default async function AdminDashboardPage({
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{owner ? "Übersicht" : `Hallo ${staff.name}`}</h1>
-          <p className="mt-1 text-sm text-neutral-500">{now.setLocale("de").toFormat("cccc, d. LLLL")}</p>
+          <h1 className="text-2xl font-semibold">{owner ? t.title : t.hello(staff.name)}</h1>
+          <p className="mt-1 text-sm text-neutral-500">{fmtDate(now, locale, "day")}</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           <Link href="/admin/appointments/new" className="rounded-lg bg-orange-500 px-4 py-2 font-medium text-white hover:bg-orange-600">
-            + Termin eintragen
+            {t.newBooking}
           </Link>
           <Link href="/admin/time-off" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 hover:bg-neutral-100">
-            Zeit blockieren
+            {c.nav.timeOff}
           </Link>
           <Link href="/admin/calendar" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 hover:bg-neutral-100">
-            Kalender
+            {c.nav.calendar}
           </Link>
         </div>
       </div>
 
       {emailTransport() !== "log" && unconfirmed > 0 && (
         <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          {unconfirmed === 1 ? "Bei 1 Buchung" : `Bei ${unconfirmed} Buchungen`} ist die Bestätigungs-E-Mail nicht rausgegangen. Bitte die E-Mail-Einstellungen prüfen
-          und die Kund:innen kurz anrufen oder anschreiben (unter{" "}
+          {t.unconfirmed(unconfirmed)}
           <Link href="/admin/appointments" className="underline">
-            Termine
+            {c.nav.appointments}
           </Link>
-          ).
+          {t.unconfirmedEnd}
         </p>
       )}
       {nur === "inhaber" && (
-        <p className="rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-600">Diese Seite kann nur der Inhaber öffnen.</p>
+        <p className="rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-600">{t.ownerOnly}</p>
       )}
       {!owner && !staff.stylistId && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          Dein Zugang ist noch keinem Friseur-Kalender zugeordnet. Bitte beim Inhaber melden.
+          {t.noCalendar}
         </p>
       )}
       {pushDevices === 0 && (
         <p className="rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-600">
-          Tipp: Unter{" "}
+          {t.pushTip1}
           <Link href="/admin/account" className="underline">
-            Mein Konto
-          </Link>{" "}
-          kannst du die App aufs Handy holen und Benachrichtigungen einschalten, dann siehst du neue Buchungen sofort.
+            {c.nav.account}
+          </Link>
+          {t.pushTip2}
         </p>
       )}
       {owner && emailTransport() === "log" && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          E-Mails sind noch nicht eingerichtet: Kund:innen bekommen keine Bestätigung und du keine Info über neue Buchungen.
+          {t.emailOff}
         </p>
       )}
 
@@ -179,18 +239,18 @@ export default async function AdminDashboardPage({
         {/* Today */}
         <section className={`${card} lg:col-span-2`}>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-semibold">Heute</h2>
+            <h2 className="text-lg font-semibold">{t.today}</h2>
             <Link href={`/admin/calendar?view=day&date=${todayStart.toISODate()}`} className="text-sm text-neutral-500 hover:text-neutral-900">
-              Tagesansicht →
+              {t.dayView} {c.more}
             </Link>
           </div>
           {upNext && (
             <p className="mt-2 text-sm text-neutral-600">
-              Als Nächstes: <strong>{hm(upNext.startAt)}</strong> {upNext.customerName} bei {upNext.stylist.name}
+              {t.upNext} <strong>{hm(upNext.startAt)}</strong> {upNext.customerName} {t.at} {upNext.stylist.name}
             </p>
           )}
           <ul className="mt-3 divide-y divide-neutral-100">
-            {today.length === 0 && <li className="py-3 text-sm text-neutral-400">Heute keine Termine.</li>}
+            {today.length === 0 && <li className="py-3 text-sm text-neutral-400">{t.noneToday}</li>}
             {today.map((a) => (
               <li key={a.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 ${a.status === "CANCELLED" ? "opacity-50" : ""}`}>
                 <span className="w-24 shrink-0 text-sm font-semibold tabular-nums">
@@ -201,7 +261,7 @@ export default async function AdminDashboardPage({
                   <span className="text-neutral-500"> · {a.stylist.name} · {a.items.map((i) => i.nameSnapshot).join(", ")}</span>
                   {a.customerNote && <span className="block truncate text-xs text-amber-800">💬 {a.customerNote}</span>}
                 </Link>
-                <span className={`rounded-full px-2 py-0.5 text-xs ${statusClass[a.status] ?? ""}`}>{statusLabel[a.status] ?? a.status}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs ${statusClass[a.status] ?? ""}`}>{c.status[a.status] ?? a.status}</span>
                 {(ACTIVE as readonly string[]).includes(a.status) && a.startAt <= new Date() && (
                   <div className="flex gap-1">
                     {(["COMPLETED", "NO_SHOW"] as const).map((s) => (
@@ -209,7 +269,7 @@ export default async function AdminDashboardPage({
                         <input type="hidden" name="id" value={a.id} />
                         <input type="hidden" name="status" value={s} />
                         <button className="rounded border border-neutral-300 px-2 py-0.5 text-xs text-neutral-600 hover:bg-neutral-100">
-                          {s === "COMPLETED" ? "Erledigt" : "Nicht da"}
+                          {s === "COMPLETED" ? t.done : t.noShow}
                         </button>
                       </form>
                     ))}
@@ -222,9 +282,9 @@ export default async function AdminDashboardPage({
 
         {/* Newest online bookings */}
         <section className={card}>
-          <h2 className="text-lg font-semibold">Neu gebucht</h2>
+          <h2 className="text-lg font-semibold">{t.newBooked}</h2>
           <ul className="mt-3 space-y-2.5">
-            {recent.length === 0 && <li className="text-sm text-neutral-400">Noch keine Online-Buchungen.</li>}
+            {recent.length === 0 && <li className="text-sm text-neutral-400">{t.noOnline}</li>}
             {recent.map((a) => {
               const fresh = msUntil(a.createdAt) > -24 * 3600_000;
               return (
@@ -233,18 +293,18 @@ export default async function AdminDashboardPage({
                     <Link href={`/admin/appointments/${a.id}`} className="font-medium hover:text-orange-700">
                       {a.customerName}
                     </Link>
-                    {fresh && <span className="rounded-full bg-orange-100 px-1.5 text-[10px] font-semibold uppercase text-orange-700">neu</span>}
-                    {a.status === "CANCELLED" && <span className="text-xs text-red-600">abgesagt</span>}
+                    {fresh && <span className="rounded-full bg-orange-100 px-1.5 text-[10px] font-semibold uppercase text-orange-700">{t.fresh}</span>}
+                    {a.status === "CANCELLED" && <span className="text-xs text-red-600">{t.cancelled}</span>}
                   </div>
                   <div className="text-xs text-neutral-500">
-                    {z(a.startAt).setLocale("de").toFormat("ccc dd.MM., HH:mm")} · {a.stylist.name}
+                    {fmtDate(a.startAt, locale, "wdTime")} · {a.stylist.name}
                   </div>
                 </li>
               );
             })}
           </ul>
           <Link href="/admin/appointments" className="mt-3 inline-block text-sm text-neutral-500 hover:text-neutral-900">
-            Alle Termine →
+            {t.allAppointments} {c.more}
           </Link>
         </section>
       </div>
@@ -253,9 +313,9 @@ export default async function AdminDashboardPage({
         {/* This week */}
         <section className={`${card} lg:col-span-2`}>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-semibold">Diese Woche</h2>
+            <h2 className="text-lg font-semibold">{t.thisWeek}</h2>
             <Link href="/admin/calendar" className="text-sm text-neutral-500 hover:text-neutral-900">
-              Wochenansicht →
+              {t.weekView} {c.more}
             </Link>
           </div>
           <div className="mt-3 grid grid-cols-7 gap-1.5">
@@ -267,8 +327,8 @@ export default async function AdminDashboardPage({
                   href={`/admin/calendar?view=day&date=${d.toISODate()}`}
                   className={`rounded-xl border p-2 text-center transition hover:border-orange-400 ${isToday ? "border-orange-300 bg-orange-50" : "border-neutral-200"} ${d < todayStart ? "opacity-50" : ""}`}
                 >
-                  <div className="text-xs text-neutral-500">{DAY_LABELS[d.weekday - 1]}</div>
-                  <div className="text-sm font-medium">{d.toFormat("dd.")}</div>
+                  <div className="text-xs text-neutral-500">{c.weekdaysShort[d.weekday]}</div>
+                  <div className="text-sm font-medium">{locale === "ar" ? d.day : d.toFormat("dd.")}</div>
                   <div className={`mt-1 text-lg font-semibold ${n ? "" : "text-neutral-300"}`}>{n}</div>
                 </Link>
               );
@@ -279,17 +339,17 @@ export default async function AdminDashboardPage({
         {/* Blocked time */}
         <section className={card}>
           <div className="flex items-baseline justify-between">
-            <h2 className="text-lg font-semibold">Blockiert</h2>
+            <h2 className="text-lg font-semibold">{t.blocked}</h2>
             <Link href="/admin/time-off" className="text-sm text-neutral-500 hover:text-neutral-900">
-              Verwalten →
+              {t.manage} {c.more}
             </Link>
           </div>
           <ul className="mt-3 space-y-2 text-sm">
-            {blocks.length === 0 && <li className="text-neutral-400">Nichts geplant.</li>}
+            {blocks.length === 0 && <li className="text-neutral-400">{t.nothingPlanned}</li>}
             {blocks.map((b) => (
               <li key={`${b.startAt.toISOString()}${b.reason}`}>
                 <div className="font-medium">
-                  {z(b.startAt).setLocale("de").toFormat("ccc dd.MM.")}
+                  {fmtDate(b.startAt, locale, "wd")}
                   {z(b.startAt).toFormat("HH:mm") !== "00:00" && `, ${hm(b.startAt)}–${hm(b.endAt)}`}
                 </div>
                 <div className="text-xs text-neutral-500">

@@ -11,10 +11,37 @@ import { appointmentIcs } from "@/lib/appointment-ics";
 import { siteUrl } from "@/lib/site-url";
 import { notifyStaff } from "@/lib/push";
 import { ANY_BARBER } from "@/lib/admin-booking";
+import { bi } from "@/lib/admin-i18n";
+import { getAdminLocale } from "@/lib/admin-locale";
 
 const SHOP_TZ = process.env.SHOP_TIMEZONE ?? "Europe/Berlin";
 
 export type AdminSlot = { iso: string; stylistId: string };
+
+const ERR = bi(
+  {
+    ownOnly: "Du kannst nur Termine in deinem eigenen Kalender eintragen.",
+    missing: "Bitte Leistung, Zeit und Name angeben.",
+    email: "Die E-Mail-Adresse sieht nicht richtig aus.",
+    noService: "Leistung nicht gefunden.",
+    notOffered: (name?: string) => `${name ?? "Diese:r Friseur:in"} bietet nicht alle gewählten Leistungen an.`,
+    badTime: "Ungültige Zeit.",
+    taken: "Diese Zeit ist inzwischen nicht mehr frei. Bitte neu wählen.",
+    overlap: "Überschneidung mit einem bestehenden Termin.",
+    failed: "Speichern fehlgeschlagen.",
+  },
+  {
+    ownOnly: "يمكنك إضافة مواعيد في تقويمك فقط.",
+    missing: "يرجى اختيار الخدمة والوقت وكتابة الاسم.",
+    email: "البريد الإلكتروني يبدو غير صحيح.",
+    noService: "الخدمة غير موجودة.",
+    notOffered: (name?: string) => `${name ?? "هذا الحلاق"} لا يقدّم كل الخدمات المختارة.`,
+    badTime: "وقت غير صالح.",
+    taken: "هذا الوقت لم يعد فارغاً. يرجى اختيار وقت آخر.",
+    overlap: "يتعارض مع موعد موجود.",
+    failed: "فشل الحفظ.",
+  },
+);
 
 /**
  * Free times for the phone/walk-in form — same engine as online booking but
@@ -135,6 +162,7 @@ export async function createAdminBooking(input: {
   note?: string;
 }): Promise<AdminBookingResult> {
   const staff = await requireStaff();
+  const msgs = ERR[await getAdminLocale()];
   const name = (input.customerName ?? "").trim().slice(0, 100);
   const phone = (input.customerPhone ?? "").trim().slice(0, 40);
   const email = (input.customerEmail ?? "").trim().toLowerCase().slice(0, 200);
@@ -143,12 +171,12 @@ export async function createAdminBooking(input: {
   // Barbers can only book into their own calendar.
   const stylistId = allowedStylist(staff, input.stylistId);
 
-  if (!stylistId) return { ok: false, error: "Du kannst nur Termine in deinem eigenen Kalender eintragen." };
+  if (!stylistId) return { ok: false, error: msgs.ownOnly };
   if (variantIds.length === 0 || !input.startAt || !name) {
-    return { ok: false, error: "Bitte Leistung, Zeit und Name angeben." };
+    return { ok: false, error: msgs.missing };
   }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { ok: false, error: "Die E-Mail-Adresse sieht nicht richtig aus." };
+    return { ok: false, error: msgs.email };
   }
 
   const [variants, stylist] = await Promise.all([
@@ -161,24 +189,24 @@ export async function createAdminBooking(input: {
       select: { name: true, isActive: true, services: { select: { serviceId: true } } },
     }),
   ]);
-  if (variants.length !== variantIds.length) return { ok: false, error: "Leistung nicht gefunden." };
+  if (variants.length !== variantIds.length) return { ok: false, error: msgs.noService };
   const offers = new Set(stylist?.services.map((s) => s.serviceId));
   if (!stylist?.isActive || variants.some((v) => !offers.has(v.service.id))) {
-    return { ok: false, error: `${stylist?.name ?? "Diese:r Friseur:in"} bietet nicht alle gewählten Leistungen an.` };
+    return { ok: false, error: msgs.notOffered(stylist?.name) };
   }
   const totalDurationMinutes = variants.reduce((s, v) => s + v.durationMinutes, 0);
   const totalPriceCents = variants.reduce((s, v) => s + v.priceCents, 0);
   const priceIsFrom = variants.some((v) => v.priceType === "FROM" || v.priceType === "ON_REQUEST");
 
   const start = new Date(input.startAt);
-  if (Number.isNaN(start.getTime())) return { ok: false, error: "Ungültige Zeit." };
+  if (Number.isNaN(start.getTime())) return { ok: false, error: msgs.badTime };
   const end = new Date(start.getTime() + totalDurationMinutes * 60_000);
 
   const dateStr = DateTime.fromJSDate(start).setZone(SHOP_TZ).toISODate();
-  if (!dateStr) return { ok: false, error: "Ungültige Zeit." };
+  if (!dateStr) return { ok: false, error: msgs.badTime };
   const offered = await getAvailableSlots({ stylistId, date: dateStr, durationMinutes: totalDurationMinutes, ignoreLeadTime: true });
   if (!offered.some((d) => d.getTime() === start.getTime())) {
-    return { ok: false, error: "Diese Zeit ist inzwischen nicht mehr frei. Bitte neu wählen." };
+    return { ok: false, error: msgs.taken };
   }
 
   const manageToken = randomBytes(24).toString("hex");
@@ -215,10 +243,10 @@ export async function createAdminBooking(input: {
   } catch (e) {
     const msg = String((e as Error)?.message ?? e);
     if (msg.includes("no_overlap") || msg.includes("23P01") || msg.includes("exclusion")) {
-      return { ok: false, error: "Überschneidung mit einem bestehenden Termin." };
+      return { ok: false, error: msgs.overlap };
     }
     console.error("createAdminBooking failed:", e);
-    return { ok: false, error: "Speichern fehlgeschlagen." };
+    return { ok: false, error: msgs.failed };
   }
 
   let emailed = false;

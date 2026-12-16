@@ -1,12 +1,5 @@
-// Status labels/colours shared by the appointment list and detail page.
-export const statusLabel: Record<string, string> = {
-  PENDING: "Offen",
-  CONFIRMED: "Bestätigt",
-  COMPLETED: "Erledigt",
-  CANCELLED: "Abgesagt",
-  NO_SHOW: "Nicht erschienen",
-};
-
+// Status colours shared by the dashboard, appointment list and detail page
+// (labels per language: `common[locale].status` in lib/admin-i18n.ts).
 export const statusClass: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
   CONFIRMED: "bg-green-100 text-green-800",

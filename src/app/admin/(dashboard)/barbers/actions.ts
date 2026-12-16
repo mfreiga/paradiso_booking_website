@@ -5,6 +5,7 @@ import { refreshPublicData } from "@/lib/public-data";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
+import { getAdminLocale } from "@/lib/admin-locale";
 
 const PHOTO_MAX_BYTES = 900_000;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -147,9 +148,10 @@ export async function uploadBarberPhoto(formData: FormData): Promise<PhotoResult
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const file = formData.get("photo");
-  if (!id || !(file instanceof File)) return { ok: false, error: "Kein Bild ausgewählt." };
-  if (!PHOTO_TYPES.includes(file.type)) return { ok: false, error: "Bitte ein JPG-, PNG- oder WebP-Bild wählen." };
-  if (file.size > PHOTO_MAX_BYTES) return { ok: false, error: "Das Bild ist zu groß." };
+  const ar = (await getAdminLocale()) === "ar";
+  if (!id || !(file instanceof File)) return { ok: false, error: ar ? "لم يتم اختيار صورة." : "Kein Bild ausgewählt." };
+  if (!PHOTO_TYPES.includes(file.type)) return { ok: false, error: ar ? "يرجى اختيار صورة JPG أو PNG أو WebP." : "Bitte ein JPG-, PNG- oder WebP-Bild wählen." };
+  if (file.size > PHOTO_MAX_BYTES) return { ok: false, error: ar ? "الصورة كبيرة جداً." : "Das Bild ist zu groß." };
 
   const bytes = new Uint8Array(await file.arrayBuffer());
   await prisma.stylist.update({
