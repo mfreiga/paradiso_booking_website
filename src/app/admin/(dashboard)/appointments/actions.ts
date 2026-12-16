@@ -63,3 +63,13 @@ export async function setAppointmentStatus(formData: FormData) {
   revalidatePath("/admin/appointments");
   revalidatePath("/admin");
 }
+
+/** Internal note on an appointment (only visible in the admin area). */
+export async function saveAdminNote(formData: FormData) {
+  const id = String(formData.get("id"));
+  await requireAppointmentAccess(id); // barbers: own appointments only
+  const note = String(formData.get("adminNote") ?? "").trim().slice(0, 1000);
+  await prisma.appointment.update({ where: { id }, data: { adminNote: note || null } });
+  revalidatePath(`/admin/appointments/${id}`);
+  revalidatePath("/admin/appointments");
+}

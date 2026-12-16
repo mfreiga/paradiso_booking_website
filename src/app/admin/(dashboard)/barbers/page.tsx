@@ -72,7 +72,16 @@ export default async function BarbersAdminPage() {
                 {b._count.services} Leistungen ·{" "}
                 {b.workingHours.length === 0
                   ? "keine Arbeitszeiten"
-                  : b.workingHours.map((w) => `${dayShort[w.weekday]} ${hhmm(w.startMinutes)}–${hhmm(w.endMinutes)}`).join(", ")}
+                  : [...new Set(b.workingHours.map((w) => w.weekday))]
+                      .map((wd) =>
+                        `${dayShort[wd]} ` +
+                        b.workingHours
+                          .filter((w) => w.weekday === wd)
+                          .sort((x, y) => x.startMinutes - y.startMinutes)
+                          .map((w) => `${hhmm(w.startMinutes)}–${hhmm(w.endMinutes)}`)
+                          .join(" + "),
+                      )
+                      .join(", ")}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">

@@ -35,7 +35,14 @@ function readHours(formData: FormData) {
     const start = toMinutes(String(formData.get(`day_${wd}_start`) ?? ""));
     const end = toMinutes(String(formData.get(`day_${wd}_end`) ?? ""));
     if (start === null || end === null || end <= start) continue;
-    hours.push({ weekday: wd, startMinutes: start, endMinutes: end });
+    // Optional break: stored as two working blocks, so it's free every week.
+    const bs = toMinutes(String(formData.get(`day_${wd}_break_start`) ?? ""));
+    const be = toMinutes(String(formData.get(`day_${wd}_break_end`) ?? ""));
+    if (bs !== null && be !== null && start < bs && bs < be && be < end) {
+      hours.push({ weekday: wd, startMinutes: start, endMinutes: bs }, { weekday: wd, startMinutes: be, endMinutes: end });
+    } else {
+      hours.push({ weekday: wd, startMinutes: start, endMinutes: end });
+    }
   }
   return hours;
 }

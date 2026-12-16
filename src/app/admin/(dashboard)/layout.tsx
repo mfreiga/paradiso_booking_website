@@ -15,6 +15,7 @@ const allNav = [
   { href: "/admin/services", label: "Leistungen", owner: true },
   { href: "/admin/barbers", label: "Friseure", owner: true },
   { href: "/admin/team", label: "Team-Zugänge", owner: true },
+  { href: "/admin/reports", label: "Auswertung", owner: true },
   { href: "/admin/reviews", label: "Bewertungen", owner: true },
   { href: "/admin/settings", label: "Einstellungen", owner: true },
   { href: "/admin/account", label: "Mein Konto" },

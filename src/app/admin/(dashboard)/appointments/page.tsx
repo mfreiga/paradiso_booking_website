@@ -4,25 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { isOwner, requireStaff, stylistScope } from "@/lib/auth-guard";
 import { formatDuration, formatEur } from "@/lib/format";
 import { setAppointmentStatus } from "./actions";
+import { statusClass, statusLabel } from "./status";
 import type { Prisma } from "@/generated/prisma/client";
 
 export const dynamic = "force-dynamic";
 
 const TZ = "Europe/Berlin";
-const statusLabel: Record<string, string> = {
-  PENDING: "Offen",
-  CONFIRMED: "Bestätigt",
-  COMPLETED: "Erledigt",
-  CANCELLED: "Abgesagt",
-  NO_SHOW: "Nicht erschienen",
-};
-const statusClass: Record<string, string> = {
-  PENDING: "bg-amber-100 text-amber-800",
-  CONFIRMED: "bg-green-100 text-green-800",
-  COMPLETED: "bg-neutral-200 text-neutral-700",
-  CANCELLED: "bg-red-100 text-red-700",
-  NO_SHOW: "bg-orange-100 text-orange-800",
-};
 const TABS = [
   ["upcoming", "Kommend"],
   ["past", "Vergangen"],
@@ -158,7 +145,9 @@ export default async function AppointmentsAdminPage({
                         {a.source === "ADMIN" && <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs text-neutral-500">eingetragen</span>}
                       </div>
                       <div className="mt-0.5 text-sm">
-                        <span className="font-medium">{a.customerName}</span>
+                        <Link href={`/admin/appointments/${a.id}`} className="font-medium hover:text-orange-700 hover:underline">
+                          {a.customerName}
+                        </Link>
                         <span className="text-neutral-500">
                           {a.customerEmail && (
                             <>
@@ -184,6 +173,7 @@ export default async function AppointmentsAdminPage({
                         {formatEur(a.totalPriceCents)} · {formatDuration(a.totalDurationMinutes)}
                       </div>
                       {a.customerNote && <div className="mt-1 text-sm italic text-neutral-600">„{a.customerNote}“</div>}
+                      {a.adminNote && <div className="mt-0.5 line-clamp-1 text-xs text-neutral-500">📝 {a.adminNote}</div>}
                     </div>
                     {active && (
                       <div className="flex flex-wrap items-center gap-1.5">

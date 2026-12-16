@@ -177,13 +177,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   ))}
                   {list.length === 0 && dayOffs.length === 0 && <p className="px-1 text-xs text-neutral-300">frei</p>}
                   {list.map((a) => (
-                    <div key={a.id} className={`rounded-lg border p-2 text-xs ${statusClass[a.status] ?? "border-neutral-200"}`}>
+                    <Link key={a.id} href={`/admin/appointments/${a.id}`} className={`block rounded-lg border p-2 text-xs transition hover:shadow ${statusClass[a.status] ?? "border-neutral-200"}`}>
                       <div className="font-medium">
                         {hm(a.startAt)}–{hm(a.endAt)} · {a.stylist.name}
                       </div>
-                      <div className="text-neutral-700">{a.customerName}</div>
+                      <div className="text-neutral-700">
+                        {a.customerName}
+                        {a.customerNote && " 💬"}
+                      </div>
                       <div className="text-neutral-500">{a.items.map((i) => i.nameSnapshot).join(", ")}</div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -209,6 +212,10 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
     const nowMin = day.hasSame(today, "day") ? today.hour * 60 + today.minute : null;
     const top = (min: number) => (Math.max(min, gridStart) - gridStart) * PX_PER_MIN;
     const mins = (d: Date) => z(d).hour * 60 + z(d).minute;
+    const hm2 = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    // A day can have several blocks (a break splits it): sorted, for labels and grey gaps.
+    const blocksOf = (s: (typeof shown)[number]) =>
+      s.workingHours.filter((w) => w.weekday === weekday).sort((a, b) => a.startMinutes - b.startMinutes);
 
     return (
       <>
@@ -220,13 +227,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               const span = offSpan(o, day);
               return span ? [{ o, span }] : [];
             });
-            const works = s.workingHours.find((w) => w.weekday === weekday);
+            const works = blocksOf(s);
             return (
               <div key={s.id} className="rounded-2xl border border-neutral-200 bg-white p-3">
                 <div className="mb-2 flex items-baseline justify-between">
                   <span className="font-medium">{s.name}</span>
                   <span className="text-xs text-neutral-400">
-                    {works ? `${String(Math.floor(works.startMinutes / 60)).padStart(2, "0")}:${String(works.startMinutes % 60).padStart(2, "0")}–${String(Math.floor(works.endMinutes / 60)).padStart(2, "0")}:${String(works.endMinutes % 60).padStart(2, "0")}` : "frei"}
+                    {works.length ? works.map((w) => `${hm2(w.startMinutes)}–${hm2(w.endMinutes)}`).join(", ") : "frei"}
                   </span>
                 </div>
                 <div className="space-y-1.5">
@@ -238,12 +245,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   ))}
                   {list.length === 0 && blocks.length === 0 && <p className="text-xs text-neutral-300">Keine Termine</p>}
                   {list.map((a) => (
-                    <div key={a.id} className={`rounded-lg border px-2 py-1.5 text-xs ${statusClass[a.status] ?? ""}`}>
+                    <Link key={a.id} href={`/admin/appointments/${a.id}`} className={`block rounded-lg border px-2 py-1.5 text-xs ${statusClass[a.status] ?? ""}`}>
                       <span className="font-medium">
                         {hm(a.startAt)}–{hm(a.endAt)}
                       </span>{" "}
                       · {a.customerName} · {a.items.map((i) => i.nameSnapshot).join(", ")}
-                    </div>
+                      {a.customerNote && " 💬"}
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -273,16 +281,25 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
             )}
             <div />
             {shown.map((s) => {
-              const works = s.workingHours.find((w) => w.weekday === weekday);
+              const works = blocksOf(s);
               return (
                 <div key={s.id} className="relative border-l border-neutral-200">
-                  {/* outside working hours = grey */}
-                  {!works ? (
+                  {/* outside working hours (and breaks between blocks) = grey */}
+                  {works.length === 0 ? (
                     <div className="absolute inset-0 bg-neutral-100/80" />
                   ) : (
                     <>
-                      <div className="absolute inset-x-0 top-0 bg-neutral-100/80" style={{ height: top(works.startMinutes) }} />
-                      <div className="absolute inset-x-0 bottom-0 bg-neutral-100/80" style={{ top: top(works.endMinutes) }} />
+                      <div className="absolute inset-x-0 top-0 bg-neutral-100/80" style={{ height: top(works[0].startMinutes) }} />
+                      {works.slice(1).map((w, i) => (
+                        <div
+                          key={w.startMinutes}
+                          className="absolute inset-x-0 bg-neutral-100/80 text-center text-[10px] text-neutral-400"
+                          style={{ top: top(works[i].endMinutes), height: top(w.startMinutes) - top(works[i].endMinutes) }}
+                        >
+                          Pause
+                        </div>
+                      ))}
+                      <div className="absolute inset-x-0 bottom-0 bg-neutral-100/80" style={{ top: top(works[works.length - 1].endMinutes) }} />
                     </>
                   )}
                   {offs
@@ -304,15 +321,17 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   {appts
                     .filter((a) => a.stylistId === s.id)
                     .map((a) => (
-                      <div
+                      <Link
                         key={a.id}
-                        className={`absolute inset-x-1 overflow-hidden rounded-md border p-1 text-[11px] leading-tight ${statusClass[a.status] ?? ""}`}
+                        href={`/admin/appointments/${a.id}`}
+                        className={`absolute inset-x-1 overflow-hidden rounded-md border p-1 text-[11px] leading-tight transition hover:z-20 hover:shadow ${statusClass[a.status] ?? ""}`}
                         style={{ top: top(mins(a.startAt)), height: Math.max(20, (mins(a.endAt) - mins(a.startAt)) * PX_PER_MIN - 2) }}
-                        title={`${hm(a.startAt)}–${hm(a.endAt)} · ${a.customerName} · ${a.items.map((i) => i.nameSnapshot).join(", ")}`}
+                        title={`${hm(a.startAt)}–${hm(a.endAt)} · ${a.customerName} · ${a.items.map((i) => i.nameSnapshot).join(", ")}${a.customerNote ? ` · „${a.customerNote}“` : ""}`}
                       >
                         <span className="font-semibold">{hm(a.startAt)}</span> {a.customerName}
+                        {a.customerNote && " 💬"}
                         <div className="truncate text-neutral-500">{a.items.map((i) => i.nameSnapshot).join(", ")}</div>
-                      </div>
+                      </Link>
                     ))}
                 </div>
               );
