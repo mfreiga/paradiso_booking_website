@@ -55,8 +55,8 @@ export async function cancelBooking(formData: FormData) {
   );
 
   revalidatePath(`/booking/${token}`);
-  revalidatePath("/admin/appointments");
-  revalidatePath("/admin");
+  revalidatePath("/intern/appointments");
+  revalidatePath("/intern");
 }
 
 // ── moving (same barber, same services; customer lead time applies) ────────
@@ -78,8 +78,8 @@ export async function moveBooking(token: string, _stylistId: string, startAt: st
   const res = await moveAppointment({ appointmentId: a.id, stylistId: a.stylistId, startAt, by: "customer" });
   if (res.ok) {
     revalidatePath(`/booking/${token}`);
-    revalidatePath("/admin/appointments");
-    revalidatePath("/admin");
+    revalidatePath("/intern/appointments");
+    revalidatePath("/intern");
   }
   return res;
 }

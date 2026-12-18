@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { createLogin, resetLoginPassword, type NewLogin } from "@/app/admin/(dashboard)/team/actions";
+import { useRouter } from "next/navigation";
+import { createLogin, createLoginsForAll, resetLoginPassword, type BulkLogins, type NewLogin } from "@/app/intern/(dashboard)/team/actions";
 import { bi } from "@/lib/admin-i18n";
 import { useAdminLocale } from "@/components/admin-lang-switch";
 
@@ -15,7 +16,7 @@ const T = bi(
     copy: "Kopieren",
     handOver: (
       <>
-        Persönlich weitergeben. Login unter <strong>/admin</strong>, danach unter „Mein Konto“ eigenes Passwort setzen.
+        Persönlich weitergeben. Login unter <strong>/intern</strong>, danach unter „Mein Konto“ eigenes Passwort setzen.
       </>
     ),
     another: "Weiteren Zugang anlegen",
@@ -31,6 +32,13 @@ const T = bi(
     create: "Zugang anlegen",
     resetAsk: "Neues Passwort erzeugen? Das alte gilt dann nicht mehr.",
     reset: "Neues Passwort",
+    bulkFor: "Login anlegen für:",
+    bulkCreate: (n: number) => (n === 1 ? "1 Login anlegen" : `${n} Logins anlegen`),
+    bulkReady: "Fertig! Jede Person bekommt ihre Zeile – die Passwörter werden nur jetzt angezeigt:",
+    bulkCopy: (url: string, u: string, p: string) => `Paradiso Team-Login\n${url}\nBenutzername: ${u}\nPasswort: ${p}`,
+    finished: "Fertig – alles weitergegeben",
+    leaveAsk: "Die Passwörter verschwinden danach. Alles notiert oder verschickt?",
+    bulkHand: "Am besten persönlich zeigen oder einzeln per WhatsApp schicken (Kopieren-Knopf). Danach kann jede:r unter „Mein Konto“ ein eigenes Passwort setzen.",
   },
   {
     copyText: (u: string, p: string) => `اسم المستخدم: ${u}\nكلمة المرور: ${p}`,
@@ -41,7 +49,7 @@ const T = bi(
     copy: "نسخ",
     handOver: (
       <>
-        سلّمها شخصياً. الدخول من <strong>/admin</strong>، بعدها يضع كلمة مروره الخاصة في «حسابي».
+        سلّمها شخصياً. الدخول من <strong>/intern</strong>، بعدها يضع كلمة مروره الخاصة في «حسابي».
       </>
     ),
     another: "إنشاء حساب آخر",
@@ -57,6 +65,13 @@ const T = bi(
     create: "إنشاء الحساب",
     resetAsk: "إنشاء كلمة مرور جديدة؟ القديمة لن تعمل بعدها.",
     reset: "كلمة مرور جديدة",
+    bulkFor: "إنشاء حساب لـ:",
+    bulkCreate: (n: number) => (n === 1 ? "إنشاء حساب واحد" : `إنشاء ${n} حسابات`),
+    bulkReady: "تم! لكل شخص سطره – كلمات المرور تظهر الآن فقط:",
+    bulkCopy: (url: string, u: string, p: string) => `Paradiso Team-Login\n${url}\nاسم المستخدم: ${u}\nكلمة المرور: ${p}`,
+    finished: "تمّ – سلّمت كل شيء",
+    leaveAsk: "كلمات المرور ستختفي بعدها. هل سجّلت أو أرسلت كل شيء؟",
+    bulkHand: "الأفضل إظهارها شخصياً أو إرسالها لكل واحد على حدة عبر واتساب (زر النسخ). بعدها يمكن لكل واحد وضع كلمة مروره في «حسابي».",
   },
 );
 
@@ -177,5 +192,88 @@ export function ResetPasswordButton({ userId }: { userId: string }) {
     >
       {pending ? "…" : t.reset}
     </button>
+  );
+}
+
+/**
+ * The simple way: tick the barbers (all ticked by default), one tap, done.
+ * Username = first name, one readable password each, shown once.
+ */
+export function BulkLoginForm({ stylists }: { stylists: { id: string; name: string }[] }) {
+  const t = T[useAdminLocale()];
+  const router = useRouter();
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(stylists.map((s) => s.id)));
+  const [result, setResult] = useState<BulkLogins | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  if (result?.ok) {
+    const url = `${window.location.origin}/intern`;
+    return (
+      <div className="space-y-3 rounded-xl border border-green-200 bg-green-50 p-4 text-sm">
+        <p className="font-medium text-green-900">{t.bulkReady}</p>
+        <ul className="divide-y divide-green-200">
+          {result.created.map((r) => (
+            <li key={r.username} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+              <div>
+                <div className="font-medium text-green-900">{r.name}</div>
+                <div dir="ltr" className="text-start font-mono text-base">
+                  {r.username} · <span className="select-all">{r.password}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => navigator.clipboard.writeText(t.bulkCopy(url, r.username, r.password)).then(() => setCopied(r.username))}
+                className="rounded-lg border border-green-300 bg-white px-3 py-1.5 text-xs font-medium text-green-900 hover:bg-green-100"
+              >
+                {copied === r.username ? t.copied : t.copy}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-green-800">{t.bulkHand}</p>
+        <button
+          type="button"
+          onClick={() => window.confirm(t.leaveAsk) && router.refresh()}
+          className="rounded-lg bg-green-700 px-4 py-2 text-sm font-medium text-white hover:bg-green-800"
+        >
+          {t.finished}
+        </button>
+      </div>
+    );
+  }
+
+  const toggle = (id: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-medium text-neutral-700">{t.bulkFor}</p>
+      <div className="flex flex-wrap gap-2">
+        {stylists.map((s) => (
+          <label
+            key={s.id}
+            className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm ${picked.has(s.id) ? "border-orange-400 bg-orange-50 text-orange-900" : "border-neutral-300 text-neutral-500"}`}
+          >
+            <input type="checkbox" checked={picked.has(s.id)} onChange={() => toggle(s.id)} className="accent-orange-500" />
+            {s.name}
+          </label>
+        ))}
+      </div>
+      {result && !result.ok && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{result.error}</p>}
+      <button
+        type="button"
+        disabled={pending || picked.size === 0}
+        onClick={() => startTransition(async () => setResult(await createLoginsForAll([...picked])))}
+        className="rounded-lg bg-orange-500 px-5 py-2.5 text-base font-medium text-white hover:bg-orange-600 disabled:opacity-40"
+      >
+        {pending ? t.creating : t.bulkCreate(picked.size)}
+      </button>
+    </div>
   );
 }

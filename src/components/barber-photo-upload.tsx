@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { uploadBarberPhoto } from "@/app/admin/(dashboard)/barbers/actions";
+import { uploadBarberPhoto } from "@/app/intern/(dashboard)/barbers/actions";
 import { bi } from "@/lib/admin-i18n";
 import { useAdminLocale } from "@/components/admin-lang-switch";
 

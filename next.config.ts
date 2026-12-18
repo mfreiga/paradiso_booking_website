@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          // No framing by other sites (clickjacking, especially on /admin).
+          // No framing by other sites (clickjacking, especially on /intern).
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
           // Private manage/review links must never leak to other sites via Referer.

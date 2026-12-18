@@ -50,7 +50,7 @@ export async function submitReview(
       status: "PENDING",
     },
   });
-  revalidatePath("/admin/reviews");
+  revalidatePath("/intern/reviews");
   refreshPublicData();
   return { ok: true };
 }

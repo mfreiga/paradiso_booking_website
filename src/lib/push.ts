@@ -48,7 +48,7 @@ async function sendTo(where: SubWhere, msg: PushMessage): Promise<void> {
     const { publicKey, privateKey } = await getVapidKeys();
     const contact = (process.env.NOTIFY_EMAIL ?? "").split(",")[0]?.trim();
     webpush.setVapidDetails(contact ? `mailto:${contact}` : siteUrl(), publicKey, privateKey);
-    const payload = JSON.stringify({ ...msg, url: msg.url ?? "/admin" });
+    const payload = JSON.stringify({ ...msg, url: msg.url ?? "/intern" });
 
     await Promise.all(
       subs.map(async (s) => {

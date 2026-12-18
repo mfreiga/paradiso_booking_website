@@ -1,5 +1,5 @@
 // Admin area languages: German (default) and Arabic (right-to-left).
-// The public website has its own i18n (lib/i18n.ts); this is only /admin.
+// The public website has its own i18n (lib/i18n.ts); this is only /intern.
 //
 // Each page keeps its own texts next to its code via `bi(de, ar)`: TypeScript
 // then refuses an Arabic block that misses a key of the German one, so no

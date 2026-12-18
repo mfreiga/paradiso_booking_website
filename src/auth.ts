@@ -20,8 +20,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,
   session: { strategy: "jwt", maxAge: 30 * 24 * 3600 },
   pages: {
-    signIn: "/admin/login",
-    error: "/admin/login?error=1",
+    signIn: "/intern/login",
+    error: "/intern/login?error=1",
   },
   providers: [
     Credentials({
