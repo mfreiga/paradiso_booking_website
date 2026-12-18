@@ -276,7 +276,7 @@ export async function createBooking(
         }),
         shopPhone: setting?.shopPhone ?? "089 57933371",
         cancelCutoffHours: Math.round((setting?.cancellationCutoffMin ?? 120) / 60),
-        adminUrl: `${siteUrl()}/admin/appointments`,
+        adminUrl: `${siteUrl()}/intern/appointments`,
       });
       // Only a real send counts (the dashboard flags bookings without one).
       if (emailTransport() !== "log") {
@@ -292,7 +292,7 @@ export async function createBooking(
       {
         title: `Neue Buchung: ${when}`,
         body: `${name} · ${barberName} · ${variants.map((v) => v.service.name).join(", ")}`,
-        url: `/admin/calendar?view=day&date=${dateStr}`,
+        url: `/intern/calendar?view=day&date=${dateStr}`,
       },
       { stylistIds: [input.stylistId] }, // the owner + this booking's barber
     );

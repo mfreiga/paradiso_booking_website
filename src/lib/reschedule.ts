@@ -125,7 +125,7 @@ export async function moveAppointment(opts: {
   if (opts.by === "customer") {
     const fmt = (d: Date) => DateTime.fromJSDate(d).setZone(TZ).setLocale("de").toFormat("ccc dd.MM., HH:mm");
     await notifyStaff(
-      { title: `Verschoben: ${appt.customerName}`, body: `${fmt(appt.startAt)} → ${fmt(start)} · ${barberName}`, url: `/admin/calendar?view=day&date=${date}` },
+      { title: `Verschoben: ${appt.customerName}`, body: `${fmt(appt.startAt)} → ${fmt(start)} · ${barberName}`, url: `/intern/calendar?view=day&date=${date}` },
       { stylistIds: [appt.stylistId, opts.stylistId] }, // old and new barber
     );
   }

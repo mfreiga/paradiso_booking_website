@@ -101,11 +101,13 @@ the data stays in Neon either way, and the domain stays with Bassam's registrar.
 
 ## 4. Team logins (per barber)
 
-1. Bassam logs in at `/admin` with the master login (`ADMIN_EMAILS` / `ADMIN_PASSWORD`).
-2. **Team-Zugänge** → for each barber: choose their calendar, role *Friseur:in*,
-   username (e.g. `steven`) → **Zugang anlegen**. The one-time password is shown
-   **once** → hand it over in person (or read it out).
-3. Also create one for Bassam himself: calendar *Bassam*, role **Inhaber** —
+1. Bassam logs in at `/intern` with the master login (`ADMIN_EMAILS` / `ADMIN_PASSWORD`).
+   (The staff area is deliberately not linked from the website — just type the address.)
+2. **Team-Zugänge** → box **Logins für das Team**: all barbers are ticked → untick
+   Bassam → **Logins anlegen**. Username = first name, one password each, shown
+   **once** → hand each person their line (in person, or *Kopieren* → WhatsApp to
+   that one person) → **Fertig**.
+3. For Bassam himself: **Einzeln anlegen** → calendar *Bassam*, role **Inhaber** —
    then he gets his own phone notifications and can change his password.
 4. Each person logs in once and sets their own password under **Mein Konto**.
 
@@ -117,7 +119,7 @@ and settings are owner-only. Locking a login (*Sperren*) takes effect immediatel
 
 ## 5. App on the phone + notifications (everyone, 2 minutes)
 
-On the phone: open the website `/admin` → log in → **Mein Konto** → follow the
+On the phone: open the website `/intern` → log in → **Mein Konto** → follow the
 steps (iPhone: Safari → Share → *Zum Home-Bildschirm*; Android: Chrome → ⋮ →
 *App installieren*) → open the new "Paradiso" app → **Benachrichtigungen
 einschalten** → *Test senden*.
