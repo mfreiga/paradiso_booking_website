@@ -461,10 +461,6 @@ export default async function HomePage() {
           ·{" "}
           <Link href="/datenschutz" className="underline underline-offset-2 hover:text-neutral-400">
             {t.privacy}
-          </Link>{" "}
-          ·{" "}
-          <Link href="/admin" className="underline underline-offset-2 hover:text-neutral-400">
-            {t.admin}
           </Link>
         </p>
       </footer>

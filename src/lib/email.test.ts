@@ -24,7 +24,7 @@ const base: BookingEmailData = {
   ics: "BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n",
   shopPhone: "089 57933371",
   cancelCutoffHours: 2,
-  adminUrl: "https://example.com/admin/appointments",
+  adminUrl: "https://example.com/intern/appointments",
 };
 
 describe("renderBookingConfirmation", () => {

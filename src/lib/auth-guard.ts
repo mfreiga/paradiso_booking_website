@@ -45,7 +45,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
 /** Any logged-in staff member (owner or barber). */
 export async function requireStaff(): Promise<Staff> {
   const staff = await getStaff();
-  if (!staff) redirect("/admin/login");
+  if (!staff) redirect("/intern/login");
   return staff;
 }
 
@@ -55,7 +55,7 @@ export async function requireStaff(): Promise<Staff> {
  */
 export async function requireAdmin(): Promise<Staff> {
   const staff = await requireStaff();
-  if (staff.role !== "OWNER") redirect("/admin?nur=inhaber");
+  if (staff.role !== "OWNER") redirect("/intern?nur=inhaber");
   return staff;
 }
 

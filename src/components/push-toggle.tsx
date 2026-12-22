@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { removePushSubscription, savePushSubscription, sendTestPush } from "@/app/admin/(dashboard)/settings/push-actions";
+import { removePushSubscription, savePushSubscription, sendTestPush } from "@/app/intern/(dashboard)/settings/push-actions";
 import { bi } from "@/lib/admin-i18n";
 import { useAdminLocale } from "@/components/admin-lang-switch";
 

@@ -30,7 +30,7 @@ npm run db:seed                # Menü, Friseure, Beispiel-Bewertungen
 npm run db:seed:appointments   # optionale Beispieltermine
 
 # 4. Entwicklungsserver
-npm run dev                    # http://localhost:3000  ·  Admin: /admin/login
+npm run dev                    # http://localhost:3000  ·  Admin: /intern/login
 ```
 
 Umgebungsvariablen: `.env.example` nach `.env` kopieren und ausfüllen.
@@ -45,7 +45,7 @@ npm test
 - `prisma/` — Schema, Migrationen, Seed-Skripte
 - `src/lib/slots.ts` — reine Slot-Berechnung (getestet) · `src/lib/availability.ts` — DB-Anbindung
 - `src/app/book` — Kunden-Buchungsablauf · `src/app/booking/[token]` — Termin verwalten/stornieren
-- `src/app/admin` — Adminbereich · `src/app/review/[token]` — Bewertung abgeben
+- `src/app/intern` — Adminbereich · `src/app/review/[token]` — Bewertung abgeben
 
 Die vollständige Spezifikation steht in [`SPEC.md`](./SPEC.md).
 

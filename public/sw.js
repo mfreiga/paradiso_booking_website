@@ -13,14 +13,14 @@ self.addEventListener("push", (event) => {
       body: data.body || "",
       icon: "/pwa-icon/192",
       badge: "/pwa-icon/192",
-      data: { url: data.url || "/admin" },
+      data: { url: data.url || "/intern" },
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const url = (event.notification.data && event.notification.data.url) || "/admin";
+  const url = (event.notification.data && event.notification.data.url) || "/intern";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       for (const w of windows) {

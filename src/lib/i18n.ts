@@ -93,7 +93,6 @@ const de = {
       "Die Karte kommt von Google Maps. Sie lädt erst, wenn du klickst. Dabei bekommt Google unter anderem deine IP-Adresse.",
     impressum: "Impressum",
     privacy: "Datenschutz",
-    admin: "Admin",
   },
   book: {
     kicker: "Hairstyling",
@@ -296,7 +295,6 @@ const en: Dict = {
       "The map is from Google Maps. It only loads when you click, and Google then receives your IP address, among other things.",
     impressum: "Legal notice",
     privacy: "Privacy",
-    admin: "Admin",
   },
   book: {
     kicker: "Hairstyling",

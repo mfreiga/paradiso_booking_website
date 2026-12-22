@@ -11,7 +11,7 @@ import {
   getAdminSlots,
   type AdminSlot,
   type KnownCustomer,
-} from "@/app/admin/(dashboard)/appointments/new/actions";
+} from "@/app/intern/(dashboard)/appointments/new/actions";
 
 type VariantOpt = { id: string; label: string; priceCents: number; durationMinutes: number };
 type Barber = { id: string; name: string; variants: VariantOpt[] };
@@ -258,7 +258,7 @@ export function AdminNewBookingForm({
           <button onClick={reset} className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600">
             {t.next}
           </button>
-          <Link href={`/admin/calendar?view=day&date=${date}`} className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm hover:bg-neutral-100">
+          <Link href={`/intern/calendar?view=day&date=${date}`} className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm hover:bg-neutral-100">
             {t.inCalendar}
           </Link>
         </div>
