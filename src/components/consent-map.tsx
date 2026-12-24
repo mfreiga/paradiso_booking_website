@@ -9,13 +9,11 @@ export function ConsentMap({
   src,
   title,
   loadLabel,
-  consentText,
   className,
 }: {
   src: string;
   title: string;
   loadLabel: string;
-  consentText: string;
   className?: string;
 }) {
   const [loaded, setLoaded] = useState(false);
@@ -46,7 +44,6 @@ export function ConsentMap({
       >
         {loadLabel}
       </button>
-      <p className="max-w-xs text-xs leading-relaxed text-neutral-500">{consentText}</p>
     </div>
   );
 }

@@ -10,8 +10,7 @@ export const dynamic = "force-dynamic";
 
 const T = bi(
   {
-    intro: "Wer hier aktiv ist, erscheint automatisch auf der Website und in der Online-Buchung.",
-    add: "+ Neue:r Friseur:in",
+    add: "+ Neuer Friseur",
     men: "Herren",
     women: "Damen",
     inactive: "inaktiv",
@@ -24,7 +23,6 @@ const T = bi(
     edit: "Bearbeiten",
   },
   {
-    intro: "الحلاق الفعّال هنا يظهر تلقائياً على الموقع وفي الحجز أونلاين.",
     add: "+ حلاق جديد",
     men: "رجال",
     women: "نساء",
@@ -63,9 +61,6 @@ export default async function BarbersAdminPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{c.nav.barbers}</h1>
-          <p className="mt-1 text-sm text-neutral-500">
-            {t.intro}
-          </p>
         </div>
         <Link
           href="/intern/barbers/new"

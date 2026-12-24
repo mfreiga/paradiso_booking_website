@@ -10,12 +10,10 @@ export const dynamic = "force-dynamic";
 const T = bi(
   {
     title: "Termin eintragen",
-    intro: "Für Anrufe und Kund:innen im Laden. Stammkund:innen findest du über Telefonnummer oder Namen.",
     noCalendar: "Dein Zugang ist noch keinem Friseur-Kalender zugeordnet. Bitte beim Inhaber melden.",
   },
   {
     title: "إضافة موعد",
-    intro: "للمكالمات والزبائن الموجودين في المحل. الزبائن الدائمون تجدهم برقم الهاتف أو الاسم.",
     noCalendar: "حسابك غير مربوط بتقويم حلاق بعد. يرجى مراجعة المالك.",
   },
 );
@@ -77,9 +75,6 @@ export default async function NewAppointmentPage({
         {c.back} {c.nav.appointments}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-sm text-neutral-500">
-        {t.intro}
-      </p>
       <div className="mt-6">
         {barbers.length === 0 ? (
           <p className="text-sm text-neutral-500">{t.noCalendar}</p>

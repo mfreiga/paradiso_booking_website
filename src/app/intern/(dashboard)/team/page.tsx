@@ -1,7 +1,8 @@
 import { DateTime } from "luxon";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
-import { BulkLoginForm, ResetPasswordButton, TeamLoginForm } from "@/components/team-login-form";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { BulkLoginForm, ChangePasswordButton, TeamLoginForm } from "@/components/team-login-form";
 import { ConfirmButton } from "@/components/confirm-button";
 import { deleteLogin, setLoginActive } from "./actions";
 import { adminLang } from "@/lib/admin-locale";
@@ -11,10 +12,8 @@ export const dynamic = "force-dynamic";
 
 const T = bi(
   {
-    intro:
-      "Jede:r Friseur:in bekommt einen eigenen Login und sieht nur die eigenen Termine: Kalender, Termine eintragen, eigene Zeit blockieren, Benachrichtigungen aufs Handy. Leistungen, Preise, andere Friseure und Einstellungen sieht nur der Inhaber.",
     none: "Noch keine persönlichen Zugänge.",
-    barber: "Friseur:in",
+    barber: "Friseur",
     owner: "Inhaber",
     locked: "gesperrt",
     calendar: (n: string) => ` · Kalender ${n}`,
@@ -27,14 +26,10 @@ const T = bi(
     del: "Löschen",
     newLogin: "Neuen Zugang anlegen",
     quick: "Logins für das Team",
-    quickHint: "Ein Tipp – fertig. Benutzername ist der Vorname, das Passwort wird erzeugt.",
     single: "Einzeln anlegen (mit E-Mail oder als Inhaber)",
-    allHave: "Alle Friseur:innen haben schon einen Zugang. Weitere Inhaber-Zugänge gehen ohne Kalender.",
-    master: "Der gemeinsame Inhaber-Login (ADMIN_EMAILS / ADMIN_PASSWORD auf Netlify) funktioniert weiterhin als Generalschlüssel.",
+    allHave: "Alle Friseure haben schon einen Zugang.",
   },
   {
-    intro:
-      "كل حلاق يحصل على حساب خاص ويرى مواعيده فقط: التقويم، إضافة مواعيد، حجب وقته، إشعارات على الهاتف. الخدمات والأسعار والحلاقون الآخرون والإعدادات يراها المالك فقط.",
     none: "لا توجد حسابات شخصية بعد.",
     barber: "حلاق",
     owner: "المالك",
@@ -49,10 +44,8 @@ const T = bi(
     del: "حذف",
     newLogin: "إنشاء حساب جديد",
     quick: "حسابات الفريق",
-    quickHint: "ضغطة واحدة وخلص. اسم المستخدم هو الاسم الأول، وكلمة المرور تُنشأ تلقائياً.",
     single: "إنشاء حساب منفرد (مع بريد إلكتروني أو كمالك)",
-    allHave: "كل الحلاقين لديهم حساب. حسابات مالك إضافية تكون بدون تقويم.",
-    master: "حساب المالك المشترك (ADMIN_EMAILS / ADMIN_PASSWORD في Netlify) يبقى يعمل كمفتاح عام.",
+    allHave: "كل الحلاقين لديهم حساب.",
   },
 );
 
@@ -76,17 +69,11 @@ export default async function TeamPage() {
     <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">{c.nav.team}</h1>
-        <p className="mt-1 text-sm text-neutral-500">
-          {t.intro}
-        </p>
       </div>
 
       {free.length > 0 && (
         <section className="space-y-3 rounded-2xl border-2 border-orange-200 bg-white p-5">
-          <div>
-            <h2 className="text-lg font-semibold">{t.quick}</h2>
-            <p className="text-sm text-neutral-500">{t.quickHint}</p>
-          </div>
+          <h2 className="text-lg font-semibold">{t.quick}</h2>
           <BulkLoginForm stylists={free} />
         </section>
       )}
@@ -116,7 +103,7 @@ export default async function TeamPage() {
               </div>
               {u.id !== me.id && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <ResetPasswordButton userId={u.id} />
+                  <ChangePasswordButton userId={u.id} username={u.username ?? ""} min={MIN_PASSWORD_LENGTH} />
                   <form action={setLoginActive}>
                     <input type="hidden" name="id" value={u.id} />
                     <input type="hidden" name="active" value={String(!u.isActive)} />
@@ -150,9 +137,6 @@ export default async function TeamPage() {
         </section>
       )}
 
-      <p className="text-xs text-neutral-500">
-        {t.master}
-      </p>
     </div>
   );
 }

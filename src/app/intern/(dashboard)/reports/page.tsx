@@ -23,12 +23,11 @@ const T = bi(
     csv: "⬇ CSV für die Buchhaltung",
     unmarked: (n: number) =>
       `${n} vergangene ${n === 1 ? "Termin ist" : "Termine sind"} noch nicht als erledigt oder „nicht erschienen“ markiert und zählen deshalb noch nicht zum Umsatz. (Das passiert sonst automatisch ein paar Stunden danach.)`,
-    perBarber: "Pro Friseur:in",
+    perBarber: "Pro Friseur",
     noAppts: "Keine Termine in diesem Monat.",
-    cols: ["Friseur:in", "Erledigt", "Umsatz", "Ø pro Termin", "Geplant", "Nicht da", "Abgesagt"],
+    cols: ["Friseur", "Erledigt", "Umsatz", "Ø pro Termin", "Geplant", "Nicht da", "Abgesagt"],
     top: "Beliebteste Leistungen",
-    footnote:
-      "Umsatz = Summe der als erledigt markierten Termine laut Preisliste (bei „ab“-Preisen der Mindestpreis). Trinkgeld und Kassenabweichungen sind nicht enthalten. Die CSV enthält keine Namen oder Kontaktdaten.",
+    footnote: "Umsatz laut Preisliste, ohne Trinkgeld.",
   },
   {
     revenue: "الإيرادات (المنجزة)",
@@ -47,8 +46,7 @@ const T = bi(
     noAppts: "لا توجد مواعيد في هذا الشهر.",
     cols: ["الحلاق", "منجزة", "الإيرادات", "المتوسط للموعد", "مخططة", "لم يحضر", "ملغاة"],
     top: "الخدمات الأكثر طلباً",
-    footnote:
-      "الإيرادات = مجموع المواعيد المعلّمة كـ«تم» حسب قائمة الأسعار (لأسعار «من» يُحسب أقل سعر). البقشيش وفروقات الصندوق غير محسوبة. ملف CSV لا يحتوي على أسماء أو بيانات اتصال.",
+    footnote: "الإيرادات حسب قائمة الأسعار، بدون البقشيش.",
   },
 );
 

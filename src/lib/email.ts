@@ -461,7 +461,7 @@ export async function sendTestEmail(to: string): Promise<void> {
     html: layout(
       "de",
       `<p>Wenn du diese E-Mail siehst, ist der E-Mail-Versand der Website richtig eingerichtet.</p>
-    <p style="font-size:14px;color:#525252">Kund:innen bekommen damit Bestätigungen, Erinnerungen und Absagen.</p>`,
+    <p style="font-size:14px;color:#525252">Kunden bekommen damit Bestätigungen, Erinnerungen und Absagen.</p>`,
       `${SHOP.name} · Test aus dem Adminbereich`,
     ),
     text: "Wenn du diese E-Mail siehst, ist der E-Mail-Versand der Website richtig eingerichtet.",

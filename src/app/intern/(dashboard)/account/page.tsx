@@ -19,10 +19,8 @@ const T = bi(
       env: "Der gemeinsame Inhaber-Zugang wird auf Netlify (ADMIN_PASSWORD) geändert.",
     } as Record<string, string>,
     ownerRole: "Inhaber (alles sichtbar)",
-    barberRole: (name?: string) => `Friseur:in${name ? ` – Kalender von ${name}` : ""}`,
+    barberRole: (name?: string) => `Friseur${name ? ` – Kalender von ${name}` : ""}`,
     appTitle: "📱 Als App aufs Handy",
-    appIntro: (own: boolean) =>
-      `Einmal einrichten, dann öffnest du den Kalender wie eine App und bekommst eine Mitteilung bei jeder neuen Buchung${own ? " bei dir" : ""}, Absage oder Verschiebung.`,
     iphone: [
       <>Diese Seite in <strong>Safari</strong> öffnen</>,
       <>Teilen-Symbol <span aria-hidden>⬆︎</span> antippen</>,
@@ -54,8 +52,6 @@ const T = bi(
     ownerRole: "المالك (يرى كل شيء)",
     barberRole: (name?: string) => `حلاق${name ? ` – تقويم ${name}` : ""}`,
     appTitle: "📱 كتطبيق على الهاتف",
-    appIntro: (own: boolean) =>
-      `تُعدّه مرة واحدة، بعدها تفتح التقويم مثل التطبيق ويصلك إشعار مع كل حجز جديد${own ? " عندك" : ""} أو إلغاء أو تغيير موعد.`,
     iphone: [
       <>افتح هذه الصفحة في <strong>Safari</strong></>,
       <>اضغط على زر المشاركة <span aria-hidden>⬆︎</span></>,
@@ -103,9 +99,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
 
       <section className={card}>
         <h2 className="font-semibold">{t.appTitle}</h2>
-        <p className="text-sm text-neutral-600">
-          {t.appIntro(!isOwner(staff))}
-        </p>
         <div className="grid gap-3 text-sm sm:grid-cols-2">
           <div className="rounded-xl bg-neutral-50 p-3">
             <p className="font-medium">iPhone</p>

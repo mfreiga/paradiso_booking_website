@@ -20,8 +20,8 @@ const T = bi(
     entered: "eingetragen",
     online: "online gebucht",
     on: "am",
-    customerNote: "Anmerkung der Kund:in",
-    customer: "Kund:in",
+    customerNote: "Anmerkung des Kunden",
+    customer: "Kunde",
     language: "Sprache",
     langNames: { de: "Deutsch", en: "Englisch" } as Record<string, string>,
     visits: (n: number) => `${n} frühere Besuche`,
@@ -44,9 +44,9 @@ const T = bi(
     cancelAsk: (name: string, date: string, time: string, mail: boolean) =>
       `Termin von ${name} am ${date} um ${time} absagen?${mail ? " Die Person bekommt eine E-Mail." : ""}`,
     note: "Interne Notiz",
-    noteHint: "Nur im Adminbereich sichtbar, z. B. „Kommt 10 Min später“ oder „Farbe: 6.1 + 7.3“.",
+    noteHint: "Nur intern sichtbar.",
     saveNote: "Notiz speichern",
-    history: "Weitere Termine dieser Kund:in",
+    history: "Weitere Termine dieses Kunden",
   },
   {
     at: "عند",
@@ -77,7 +77,7 @@ const T = bi(
     cancelAsk: (name: string, date: string, time: string, mail: boolean) =>
       `إلغاء موعد ${name} يوم ${date} الساعة ${time}؟${mail ? " سيصل الزبون بريد إلكتروني بذلك." : ""}`,
     note: "ملاحظة داخلية",
-    noteHint: "تظهر فقط في لوحة الإدارة، مثلاً «سيتأخر 10 دقائق» أو «اللون: 6.1 + 7.3».",
+    noteHint: "تظهر داخلياً فقط.",
     saveNote: "حفظ الملاحظة",
     history: "مواعيد أخرى لهذا الزبون",
   },
@@ -120,7 +120,7 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link href="/intern/appointments" className="text-sm text-neutral-500 hover:text-neutral-900">
+      <Link prefetch href="/intern/appointments" className="text-sm text-neutral-500 hover:text-neutral-900">
         {c.back} {c.nav.appointments}
       </Link>
 
@@ -215,7 +215,7 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
                 </form>
               ))
             ) : (
-              <Link href={`/intern/appointments/${a.id}/move`} className={btn}>
+              <Link prefetch href={`/intern/appointments/${a.id}/move`} className={btn}>
                 {t.move}
               </Link>
             )}

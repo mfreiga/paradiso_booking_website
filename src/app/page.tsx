@@ -292,10 +292,7 @@ export default async function HomePage() {
             })}
           </div>
 
-          <div className="mt-12 flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display text-2xl font-semibold">{t.salonTitle}</h3>
-            <p className="text-sm text-neutral-400">{t.salonText}</p>
-          </div>
+          <h3 className="font-display mt-12 text-2xl font-semibold">{t.salonTitle}</h3>
           <div className="mt-4 grid grid-cols-3 gap-3">
             {SALON_PHOTOS.map((p) => (
               <div key={p.alt} className="relative h-32 overflow-hidden rounded-2xl border border-white/10 sm:h-52">
@@ -420,16 +417,12 @@ export default async function HomePage() {
                 sizes="(max-width: 640px) 100vw, 220px"
                 className="h-full max-h-80 w-full object-cover"
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-neutral-950/90 to-transparent px-4 pb-3 pt-10 text-xs text-neutral-200">
-                {t.storefrontCaption}
-              </figcaption>
             </figure>
             <div className="overflow-hidden rounded-3xl border border-white/10 sm:col-span-3">
               <ConsentMap
                 title={t.mapTitle}
                 src="https://www.google.com/maps?q=Hairstyling+Paradiso+Augustenstra%C3%9Fe+72+80333+M%C3%BCnchen&output=embed"
                 loadLabel={t.mapLoad}
-                consentText={t.mapConsent}
                 className="h-72 w-full sm:h-full sm:min-h-80"
               />
             </div>

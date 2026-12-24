@@ -384,7 +384,6 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
         {step === "length" && (
           <div>
             {header(t.lengthTitle, () => setStep("services"))}
-            <p className="mb-4 text-sm text-neutral-400">{t.lengthHint}</p>
             <div className="grid grid-cols-3 gap-3">
               {LENGTHS.map((l) => {
                 const its = itemsFor(l);

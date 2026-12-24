@@ -29,7 +29,7 @@ const T = bi(
     fullCalendar: "Ganzer Kalender",
     ownerOnly: "Diese Seite kann nur der Inhaber öffnen.",
     noCalendar: "Dein Zugang ist noch keinem Kalender zugeordnet. Bitte beim Inhaber melden.",
-    pushTip: "Tipp: Unter „Mein Konto“ Benachrichtigungen einschalten – dann piept das Handy bei jeder neuen Buchung.",
+    pushTip: "Benachrichtigungen einschalten →",
   },
   {
     hello: (name: string) => `أهلاً ${name}`,
@@ -45,7 +45,7 @@ const T = bi(
     fullCalendar: "التقويم الكامل",
     ownerOnly: "هذه الصفحة يفتحها المالك فقط.",
     noCalendar: "حسابك غير مربوط بتقويم بعد. يرجى مراجعة المالك.",
-    pushTip: "نصيحة: فعّل الإشعارات في «حسابي» – فيرنّ الهاتف عند كل حجز جديد.",
+    pushTip: "تفعيل الإشعارات ←",
   },
 );
 
@@ -91,10 +91,10 @@ export async function BarberHome({ staff, ownerOnlyHint }: { staff: Staff; owner
       </div>
 
       <div className="flex gap-2">
-        <Link href="/intern/appointments/new" className={`${big} bg-orange-500 text-white hover:bg-orange-600`}>
+        <Link prefetch href="/intern/appointments/new" className={`${big} bg-orange-500 text-white hover:bg-orange-600`}>
           {t.newBooking}
         </Link>
-        <Link href="/intern/time-off" className={`${big} border border-neutral-300 bg-white hover:bg-neutral-100`}>
+        <Link prefetch href="/intern/time-off" className={`${big} border border-neutral-300 bg-white hover:bg-neutral-100`}>
           {c.nav.timeOff}
         </Link>
       </div>
@@ -104,7 +104,7 @@ export async function BarberHome({ staff, ownerOnlyHint }: { staff: Staff; owner
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">{t.noCalendar}</p>
       )}
       {pushDevices === 0 && (
-        <Link href="/intern/account" className="block rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-600">
+        <Link prefetch href="/intern/account" className="block rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-600">
           🔔 {t.pushTip}
         </Link>
       )}
@@ -123,7 +123,7 @@ export async function BarberHome({ staff, ownerOnlyHint }: { staff: Staff; owner
               <li key={a.id} className={`py-3 ${active ? "" : "opacity-60"}`}>
                 <div className="flex items-start gap-3">
                   <span className="w-14 shrink-0 text-lg font-semibold tabular-nums">{hm(a.startAt)}</span>
-                  <Link href={`/intern/appointments/${a.id}`} className="min-w-0 flex-1">
+                  <Link prefetch href={`/intern/appointments/${a.id}`} className="min-w-0 flex-1">
                     <div className="text-base font-medium">{a.customerName}</div>
                     <div className="text-sm text-neutral-500">
                       {a.items.map((i) => i.nameSnapshot).join(", ")} · {c.duration(Math.round((a.endAt.getTime() - a.startAt.getTime()) / 60000))}
@@ -178,7 +178,7 @@ export async function BarberHome({ staff, ownerOnlyHint }: { staff: Staff; owner
               <ul>
                 {list.map((a) => (
                   <li key={a.id}>
-                    <Link href={`/intern/appointments/${a.id}`} className="flex gap-3 py-2 hover:text-orange-700">
+                    <Link prefetch href={`/intern/appointments/${a.id}`} className="flex gap-3 py-2 hover:text-orange-700">
                       <span className="w-14 shrink-0 font-semibold tabular-nums">{hm(a.startAt)}</span>
                       <span className="min-w-0 flex-1">
                         <span className="font-medium">{a.customerName}</span>
@@ -193,7 +193,7 @@ export async function BarberHome({ staff, ownerOnlyHint }: { staff: Staff; owner
         </div>
       </section>
 
-      <Link href="/intern/calendar" className="block text-center text-sm text-neutral-500 hover:text-neutral-900">
+      <Link prefetch href="/intern/calendar" className="block text-center text-sm text-neutral-500 hover:text-neutral-900">
         {t.fullCalendar} {c.more}
       </Link>
     </div>

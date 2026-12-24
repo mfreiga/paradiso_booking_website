@@ -39,7 +39,7 @@ const T = bi(
     ),
     testTo: "Test-E-Mail senden an",
     sendTest: "Test senden",
-    push1: "Handy-Benachrichtigungen schaltet jede:r unter ",
+    push1: "Handy-Benachrichtigungen schaltet jeder unter ",
     push2: (n: number) => ` selbst ein${n > 0 ? ` (aktiv auf ${n} ${n === 1 ? "Gerät" : "Geräten"})` : ""}.`,
     salon: "Salon",
     phone: "Telefon",

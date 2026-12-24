@@ -27,13 +27,12 @@ const T = bi(
     hello: (name: string) => `Hallo ${name}`,
     newBooking: "+ Termin eintragen",
     unconfirmed: (n: number) =>
-      `${n === 1 ? "Bei 1 Buchung" : `Bei ${n} Buchungen`} ist die Bestätigungs-E-Mail nicht rausgegangen. Bitte die E-Mail-Einstellungen prüfen und die Kund:innen kurz anrufen oder anschreiben (unter `,
+      `${n === 1 ? "Bei 1 Buchung" : `Bei ${n} Buchungen`} ist die Bestätigungs-E-Mail nicht rausgegangen. Bitte die E-Mail-Einstellungen prüfen und die Kunden kurz anrufen oder anschreiben (unter `,
     unconfirmedEnd: ").",
     ownerOnly: "Diese Seite kann nur der Inhaber öffnen.",
     noCalendar: "Dein Zugang ist noch keinem Friseur-Kalender zugeordnet. Bitte beim Inhaber melden.",
-    pushTip1: "Tipp: Unter ",
-    pushTip2: " kannst du die App aufs Handy holen und Benachrichtigungen einschalten, dann siehst du neue Buchungen sofort.",
-    emailOff: "E-Mails sind noch nicht eingerichtet: Kund:innen bekommen keine Bestätigung und du keine Info über neue Buchungen.",
+    pushTip: "🔔 Benachrichtigungen einschalten →",
+    emailOff: "E-Mails sind noch nicht eingerichtet: Kunden bekommen keine Bestätigung und du keine Info über neue Buchungen.",
     today: "Heute",
     dayView: "Tagesansicht",
     upNext: "Als Nächstes:",
@@ -65,8 +64,7 @@ const T = bi(
     unconfirmedEnd: ").",
     ownerOnly: "هذه الصفحة يفتحها المالك فقط.",
     noCalendar: "حسابك غير مربوط بتقويم حلاق بعد. يرجى مراجعة المالك.",
-    pushTip1: "نصيحة: في ",
-    pushTip2: " يمكنك تثبيت التطبيق على هاتفك وتفعيل الإشعارات، فترى الحجوزات الجديدة فوراً.",
+    pushTip: "🔔 تفعيل الإشعارات ←",
     emailOff: "البريد الإلكتروني غير مُعدّ بعد: الزبائن لا يصلهم تأكيد، وأنت لا تصلك أخبار الحجوزات الجديدة.",
     today: "اليوم",
     dayView: "عرض اليوم",
@@ -185,13 +183,13 @@ export default async function AdminDashboardPage({
           <p className="mt-1 text-sm text-neutral-500">{fmtDate(now, locale, "day")}</p>
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
-          <Link href="/intern/appointments/new" className="rounded-lg bg-orange-500 px-4 py-2 font-medium text-white hover:bg-orange-600">
+          <Link prefetch href="/intern/appointments/new" className="rounded-lg bg-orange-500 px-4 py-2 font-medium text-white hover:bg-orange-600">
             {t.newBooking}
           </Link>
-          <Link href="/intern/time-off" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 hover:bg-neutral-100">
+          <Link prefetch href="/intern/time-off" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 hover:bg-neutral-100">
             {c.nav.timeOff}
           </Link>
-          <Link href="/intern/calendar" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 hover:bg-neutral-100">
+          <Link prefetch href="/intern/calendar" className="rounded-lg border border-neutral-300 bg-white px-4 py-2 hover:bg-neutral-100">
             {c.nav.calendar}
           </Link>
         </div>
@@ -215,13 +213,9 @@ export default async function AdminDashboardPage({
         </p>
       )}
       {pushDevices === 0 && (
-        <p className="rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-600">
-          {t.pushTip1}
-          <Link href="/intern/account" className="underline">
-            {c.nav.account}
-          </Link>
-          {t.pushTip2}
-        </p>
+        <Link prefetch href="/intern/account" className="block rounded-xl border border-neutral-200 bg-white p-3 text-sm text-neutral-600">
+          {t.pushTip}
+        </Link>
       )}
       {owner && emailTransport() === "log" && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
@@ -243,7 +237,7 @@ export default async function AdminDashboardPage({
         <section className={`${card} lg:col-span-2`}>
           <div className="flex items-baseline justify-between">
             <h2 className="text-lg font-semibold">{t.today}</h2>
-            <Link href={`/intern/calendar?view=day&date=${todayStart.toISODate()}`} className="text-sm text-neutral-500 hover:text-neutral-900">
+            <Link prefetch href={`/intern/calendar?view=day&date=${todayStart.toISODate()}`} className="text-sm text-neutral-500 hover:text-neutral-900">
               {t.dayView} {c.more}
             </Link>
           </div>
@@ -259,7 +253,7 @@ export default async function AdminDashboardPage({
                 <span className="w-24 shrink-0 text-sm font-semibold tabular-nums">
                   {hm(a.startAt)}–{hm(a.endAt)}
                 </span>
-                <Link href={`/intern/appointments/${a.id}`} className="min-w-0 flex-1 text-sm hover:text-orange-700">
+                <Link prefetch href={`/intern/appointments/${a.id}`} className="min-w-0 flex-1 text-sm hover:text-orange-700">
                   <span className="font-medium">{a.customerName}</span>
                   <span className="text-neutral-500"> · {a.stylist.name} · {a.items.map((i) => i.nameSnapshot).join(", ")}</span>
                   {a.customerNote && <span className="block truncate text-xs text-amber-800">💬 {a.customerNote}</span>}
@@ -317,7 +311,7 @@ export default async function AdminDashboardPage({
         <section className={`${card} lg:col-span-2`}>
           <div className="flex items-baseline justify-between">
             <h2 className="text-lg font-semibold">{t.thisWeek}</h2>
-            <Link href="/intern/calendar" className="text-sm text-neutral-500 hover:text-neutral-900">
+            <Link prefetch href="/intern/calendar" className="text-sm text-neutral-500 hover:text-neutral-900">
               {t.weekView} {c.more}
             </Link>
           </div>
@@ -343,7 +337,7 @@ export default async function AdminDashboardPage({
         <section className={card}>
           <div className="flex items-baseline justify-between">
             <h2 className="text-lg font-semibold">{t.blocked}</h2>
-            <Link href="/intern/time-off" className="text-sm text-neutral-500 hover:text-neutral-900">
+            <Link prefetch href="/intern/time-off" className="text-sm text-neutral-500 hover:text-neutral-900">
               {t.manage} {c.more}
             </Link>
           </div>

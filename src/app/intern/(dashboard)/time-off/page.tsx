@@ -16,17 +16,13 @@ const T = bi(
       date: "Bitte ein gültiges Datum wählen.",
       time: "Bitte eine gültige Uhrzeit wählen.",
       range: "Das Ende muss nach dem Beginn liegen (höchstens ein Jahr).",
-      barber: "Bitte eine:n Friseur:in wählen.",
+      barber: "Bitte einen Friseur wählen.",
     } as Record<string, string>,
     allDay: "ganztägig",
-    intro1:
-      "Urlaub, Krankheit, Pausen oder geschlossene Tage. Gesperrte Zeiten werden online nicht mehr angeboten. Telefonische Buchungen trägst du am besten als ",
-    introLink: "neuen Termin",
-    intro2: " ein.",
     saved: "Gespeichert.",
     who: "Wer?",
     choose: "Bitte wählen…",
-    allClosed: "Alle Friseur:innen (Salon geschlossen)",
+    allClosed: "Alle Friseure (Salon geschlossen)",
     fromDate: "Von (Datum)",
     toDate: "Bis (Datum)",
     sameDay: "Leer = gleicher Tag",
@@ -38,10 +34,10 @@ const T = bi(
     block: "Zeit sperren",
     planned: "Geplant",
     none: "Keine Abwesenheiten geplant.",
-    all: "Alle Friseur:innen",
+    all: "Alle Friseure",
     remove: "Aufheben",
     conflicts1: (n: number) =>
-      `⚠ ${n === 1 ? "1 bestehender Termin liegt" : `${n} bestehende Termine liegen`} in diesem Zeitraum. Bitte die Kund:innen informieren und unter `,
+      `⚠ ${n === 1 ? "1 bestehender Termin liegt" : `${n} bestehende Termine liegen`} in diesem Zeitraum. Bitte die Kunden informieren und unter `,
     conflicts2: " absagen.",
   },
   {
@@ -52,9 +48,6 @@ const T = bi(
       barber: "يرجى اختيار الحلاق.",
     },
     allDay: "طوال اليوم",
-    intro1: "إجازة، مرض، استراحة أو أيام إغلاق. الأوقات المحجوبة لا تظهر للحجز أونلاين. الحجوزات بالهاتف الأفضل تضيفها كـ",
-    introLink: "موعد جديد",
-    intro2: ".",
     saved: "تم الحفظ.",
     who: "مين؟",
     choose: "يرجى الاختيار…",
@@ -152,13 +145,6 @@ export default async function TimeOffPage({
   return (
     <div>
       <h1 className="text-2xl font-semibold">{c.nav.timeOff}</h1>
-      <p className="mt-1 text-sm text-neutral-500">
-        {t.intro1}
-        <Link href="/intern/appointments/new" className="underline hover:text-neutral-900">
-          {t.introLink}
-        </Link>
-        {t.intro2}
-      </p>
 
       {sp.error && t.errors[sp.error] && (
         <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{t.errors[sp.error]}</p>

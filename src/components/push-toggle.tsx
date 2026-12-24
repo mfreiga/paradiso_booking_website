@@ -7,7 +7,7 @@ import { useAdminLocale } from "@/components/admin-lang-switch";
 
 const T = bi(
   {
-    enabled: "Aktiviert. Tipp: einmal „Test senden“ drücken.",
+    enabled: "Aktiviert.",
     failed: "Das hat nicht geklappt. Bitte Seite neu laden und nochmal versuchen.",
     sent: "Gesendet. Die Mitteilung sollte gleich erscheinen.",
     unsupported: "Dieser Browser unterstützt keine Benachrichtigungen.",
@@ -24,7 +24,7 @@ const T = bi(
     off: "Ausschalten",
   },
   {
-    enabled: "تم التفعيل. نصيحة: اضغط مرة على «إرسال تجربة».",
+    enabled: "تم التفعيل.",
     failed: "لم ينجح ذلك. يرجى إعادة تحميل الصفحة والمحاولة مرة أخرى.",
     sent: "تم الإرسال. سيظهر الإشعار بعد لحظات.",
     unsupported: "هذا المتصفح لا يدعم الإشعارات.",
