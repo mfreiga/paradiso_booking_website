@@ -29,7 +29,7 @@ const T = bi(
     fullCalendar: "Ganzer Kalender",
     ownerOnly: "Diese Seite kann nur der Inhaber öffnen.",
     noCalendar: "Dein Zugang ist noch keinem Kalender zugeordnet. Bitte beim Inhaber melden.",
-    pushTip: "Tipp: Unter „Mein Konto“ Benachrichtigungen einschalten – dann piept das Handy bei jeder neuen Buchung.",
+    pushTip: "Benachrichtigungen einschalten →",
   },
   {
     hello: (name: string) => `أهلاً ${name}`,
@@ -45,7 +45,7 @@ const T = bi(
     fullCalendar: "التقويم الكامل",
     ownerOnly: "هذه الصفحة يفتحها المالك فقط.",
     noCalendar: "حسابك غير مربوط بتقويم بعد. يرجى مراجعة المالك.",
-    pushTip: "نصيحة: فعّل الإشعارات في «حسابي» – فيرنّ الهاتف عند كل حجز جديد.",
+    pushTip: "تفعيل الإشعارات ←",
   },
 );
 

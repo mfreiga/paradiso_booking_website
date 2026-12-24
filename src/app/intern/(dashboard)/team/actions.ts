@@ -32,7 +32,7 @@ export async function createLogin(input: {
 
   if (!usernameRe.test(username)) return { ok: false, error: (await isArabic()) ? "اسم المستخدم: 3–30 حرفاً، فقط a–z و0–9 والنقطة والشرطة." : "Benutzername: 3–30 Zeichen, nur a–z, 0–9, Punkt, Strich." };
   if (email && !emailRe.test(email)) return { ok: false, error: (await isArabic()) ? "البريد الإلكتروني يبدو غير صحيح." : "Die E-Mail-Adresse sieht nicht richtig aus." };
-  if (role === "BARBER" && !stylistId) return { ok: false, error: (await isArabic()) ? "حساب الحلاق يحتاج تقويماً (اختر الحلاق)." : "Ein Friseur-Zugang braucht einen Kalender (Friseur:in wählen)." };
+  if (role === "BARBER" && !stylistId) return { ok: false, error: (await isArabic()) ? "حساب الحلاق يحتاج تقويماً (اختر الحلاق)." : "Ein Friseur-Zugang braucht einen Kalender (Friseur wählen)." };
 
   const clash = await prisma.user.findFirst({
     where: { OR: [{ username }, ...(email ? [{ email }] : []), ...(stylistId ? [{ stylistId }] : [])] },
@@ -43,7 +43,7 @@ export async function createLogin(input: {
   if (stylistId && clash?.stylistId === stylistId) return { ok: false, error: (await isArabic()) ? "لهذا التقويم حساب من قبل." : "Für diesen Kalender gibt es schon einen Zugang." };
 
   const stylist = stylistId ? await prisma.stylist.findUnique({ where: { id: stylistId }, select: { name: true } }) : null;
-  if (stylistId && !stylist) return { ok: false, error: (await isArabic()) ? "الحلاق غير موجود." : "Friseur:in nicht gefunden." };
+  if (stylistId && !stylist) return { ok: false, error: (await isArabic()) ? "الحلاق غير موجود." : "Friseur nicht gefunden." };
 
   const password = generatePassword();
   await prisma.user.create({

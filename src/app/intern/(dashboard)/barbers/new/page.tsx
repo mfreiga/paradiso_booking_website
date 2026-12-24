@@ -8,15 +8,13 @@ import { bi } from "@/lib/admin-i18n";
 const T = bi(
   {
     back: "Friseure",
-    title: "Neue:r Friseur:in",
-    intro: "Startet mit allen Leistungen des gewählten Bereichs. Foto und Leistungen kannst du im nächsten Schritt anpassen.",
+    title: "Neuer Friseur",
     nameError: "Bitte einen Namen eingeben.",
     create: "Anlegen & weiter",
   },
   {
     back: "الحلاقون",
     title: "حلاق جديد",
-    intro: "يبدأ بكل خدمات القسم المختار. الصورة والخدمات يمكنك تعديلها في الخطوة التالية.",
     nameError: "يرجى كتابة الاسم.",
     create: "إضافة ومتابعة",
   },
@@ -38,9 +36,6 @@ export default async function NewBarberPage({
         {c.back} {t.back}
       </Link>
       <h1 className="mt-2 text-2xl font-semibold">{t.title}</h1>
-      <p className="mt-1 text-sm text-neutral-500">
-        {t.intro}
-      </p>
       {sp.error === "name" && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{t.nameError}</p>}
 
       <form action={saveBarber} className="mt-6 space-y-6 rounded-2xl border border-neutral-200 bg-white p-5">

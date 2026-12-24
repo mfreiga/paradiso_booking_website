@@ -23,7 +23,7 @@ const T = bi(
     calendarOf: "Kalender von",
     noCalendar: "– keinem (nur Inhaber-Zugang) –",
     role: "Rolle",
-    roleBarber: "Friseur:in – sieht nur eigene Termine",
+    roleBarber: "Friseur – sieht nur eigene Termine",
     roleOwner: "Inhaber – sieht und verwaltet alles",
     username: "Benutzername",
     email: "E-Mail",
@@ -34,11 +34,10 @@ const T = bi(
     reset: "Neues Passwort",
     bulkFor: "Login anlegen für:",
     bulkCreate: (n: number) => (n === 1 ? "1 Login anlegen" : `${n} Logins anlegen`),
-    bulkReady: "Fertig! Jede Person bekommt ihre Zeile – die Passwörter werden nur jetzt angezeigt:",
+    bulkReady: "Die Passwörter siehst du nur jetzt:",
     bulkCopy: (url: string, u: string, p: string) => `Paradiso Team-Login\n${url}\nBenutzername: ${u}\nPasswort: ${p}`,
     finished: "Fertig – alles weitergegeben",
     leaveAsk: "Die Passwörter verschwinden danach. Alles notiert oder verschickt?",
-    bulkHand: "Am besten persönlich zeigen oder einzeln per WhatsApp schicken (Kopieren-Knopf). Danach kann jede:r unter „Mein Konto“ ein eigenes Passwort setzen.",
   },
   {
     copyText: (u: string, p: string) => `اسم المستخدم: ${u}\nكلمة المرور: ${p}`,
@@ -67,11 +66,10 @@ const T = bi(
     reset: "كلمة مرور جديدة",
     bulkFor: "إنشاء حساب لـ:",
     bulkCreate: (n: number) => (n === 1 ? "إنشاء حساب واحد" : `إنشاء ${n} حسابات`),
-    bulkReady: "تم! لكل شخص سطره – كلمات المرور تظهر الآن فقط:",
+    bulkReady: "كلمات المرور تظهر الآن فقط:",
     bulkCopy: (url: string, u: string, p: string) => `Paradiso Team-Login\n${url}\nاسم المستخدم: ${u}\nكلمة المرور: ${p}`,
     finished: "تمّ – سلّمت كل شيء",
     leaveAsk: "كلمات المرور ستختفي بعدها. هل سجّلت أو أرسلت كل شيء؟",
-    bulkHand: "الأفضل إظهارها شخصياً أو إرسالها لكل واحد على حدة عبر واتساب (زر النسخ). بعدها يمكن لكل واحد وضع كلمة مروره في «حسابي».",
   },
 );
 
@@ -231,7 +229,6 @@ export function BulkLoginForm({ stylists }: { stylists: { id: string; name: stri
             </li>
           ))}
         </ul>
-        <p className="text-xs text-green-800">{t.bulkHand}</p>
         <button
           type="button"
           onClick={() => window.confirm(t.leaveAsk) && router.refresh()}

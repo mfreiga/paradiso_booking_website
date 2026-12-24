@@ -11,7 +11,6 @@ const T = bi(
     bioEn: "Kurzbeschreibung auf Englisch",
     bioEnHint: "(optional, für die englische Seite)",
     hours: "Arbeitszeiten",
-    hoursHint: "Nur an angehakten Tagen ist online eine Buchung möglich. Mit einer Pause (z. B. Mittag) wird diese Zeit jede Woche automatisch freigehalten.",
     pause: "Pause",
     pauseFrom: "Pause von",
     pauseTo: "Pause bis",
@@ -25,7 +24,6 @@ const T = bi(
     bioEn: "وصف قصير بالإنجليزية",
     bioEnHint: "(اختياري، للصفحة الإنجليزية)",
     hours: "ساعات العمل",
-    hoursHint: "الحجز أونلاين ممكن فقط في الأيام المعلّمة. مع استراحة (مثلاً الغداء) يبقى هذا الوقت فارغاً كل أسبوع تلقائياً.",
     pause: "استراحة",
     pauseFrom: "الاستراحة من",
     pauseTo: "الاستراحة إلى",
@@ -100,9 +98,6 @@ export function WorkingHoursFields({
   return (
     <fieldset>
       <legend className="text-sm font-medium text-neutral-700">{t.hours}</legend>
-      <p className="text-xs text-neutral-400">
-        {t.hoursHint}
-      </p>
       <div className="mt-2 divide-y divide-neutral-100 rounded-lg border border-neutral-200">
         {[1, 2, 3, 4, 5, 6, 7].map((wd) => {
           const blocks = byDay.get(wd) ?? [];

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { formatEur } from "@/lib/format";
@@ -30,12 +29,7 @@ const T = bi(
     priceType: { FIXED: "fester Preis", FROM: "ab-Preis", ON_REQUEST: "auf Anfrage" },
     intro: (
       <>
-        Tippe eine Leistung an, um Name, Preise und Dauer zu ändern. Die Dauer bestimmt, wie lange ein Termin online blockiert wird. Mit{" "}
-        <strong>★ Beliebt</strong> markierte Leistungen stehen auf der Startseite und oben in der Buchung. Wer was anbietet, stellst du bei den{" "}
-        <Link href="/intern/barbers" className="underline">
-          Friseuren
-        </Link>{" "}
-        ein.
+        <strong>★ Beliebt</strong> = steht auf der Startseite.
       </>
     ),
     newCategory: "+ Neue Kategorie",
@@ -86,12 +80,7 @@ const T = bi(
     priceType: { FIXED: "سعر ثابت", FROM: "سعر يبدأ من", ON_REQUEST: "حسب الطلب" },
     intro: (
       <>
-        اضغط على خدمة لتغيير الاسم والأسعار والمدة. المدة تحدد كم من الوقت يُحجز الموعد أونلاين. الخدمات المعلّمة بـ <strong>★ مميزة</strong> تظهر في
-        الصفحة الرئيسية وأعلى صفحة الحجز. من يقدّم أي خدمة تحدده في صفحة{" "}
-        <Link href="/intern/barbers" className="underline">
-          الحلاقين
-        </Link>
-        .
+        <strong>★ مميزة</strong> = تظهر في الصفحة الرئيسية.
       </>
     ),
     newCategory: "+ فئة جديدة",

@@ -24,7 +24,7 @@ const ERR = bi(
     missing: "Bitte Leistung, Zeit und Name angeben.",
     email: "Die E-Mail-Adresse sieht nicht richtig aus.",
     noService: "Leistung nicht gefunden.",
-    notOffered: (name?: string) => `${name ?? "Diese:r Friseur:in"} bietet nicht alle gewählten Leistungen an.`,
+    notOffered: (name?: string) => `${name ?? "Dieser Friseur"} bietet nicht alle gewählten Leistungen an.`,
     badTime: "Ungültige Zeit.",
     taken: "Diese Zeit ist inzwischen nicht mehr frei. Bitte neu wählen.",
     overlap: "Überschneidung mit einem bestehenden Termin.",

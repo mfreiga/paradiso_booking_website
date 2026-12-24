@@ -31,7 +31,7 @@ const T = bi(
     removePhoto: "Entfernen",
     services: (n: number) => `Leistungen (${n})`,
     servicesHint: (name: string) => `Nur angehakte Leistungen können bei ${name} gebucht werden.`,
-    del: "Friseur:in löschen",
+    del: "Friseur löschen",
     delHint: "(nur möglich, solange es keine Termine gibt)",
   },
   {

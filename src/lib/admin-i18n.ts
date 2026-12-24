@@ -62,7 +62,7 @@ export const common = bi(
     duration: (m: number) => (m < 60 ? `${m} Min` : m % 60 ? `${Math.floor(m / 60)} Std ${m % 60} Min` : `${Math.floor(m / 60)} Std`),
     from: "ab",
     total: "Gesamt",
-    barber: "Friseur:in",
+    barber: "Friseur",
     owner: "Inhaber",
     signOut: "Abmelden",
     menu: "☰ Menü",
