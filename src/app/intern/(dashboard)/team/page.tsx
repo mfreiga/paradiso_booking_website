@@ -1,7 +1,8 @@
 import { DateTime } from "luxon";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
-import { BulkLoginForm, ResetPasswordButton, TeamLoginForm } from "@/components/team-login-form";
+import { MIN_PASSWORD_LENGTH } from "@/lib/password";
+import { BulkLoginForm, ChangePasswordButton, TeamLoginForm } from "@/components/team-login-form";
 import { ConfirmButton } from "@/components/confirm-button";
 import { deleteLogin, setLoginActive } from "./actions";
 import { adminLang } from "@/lib/admin-locale";
@@ -102,7 +103,7 @@ export default async function TeamPage() {
               </div>
               {u.id !== me.id && (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <ResetPasswordButton userId={u.id} />
+                  <ChangePasswordButton userId={u.id} username={u.username ?? ""} min={MIN_PASSWORD_LENGTH} />
                   <form action={setLoginActive}>
                     <input type="hidden" name="id" value={u.id} />
                     <input type="hidden" name="active" value={String(!u.isActive)} />

@@ -9,12 +9,24 @@ import { PrismaPg } from "@prisma/adapter-pg";
 // startup `options` param, which managed poolers (Neon/Supabase) may reject.
 // `onConnect` is awaited before the pool hands the client to Prisma; if it
 // fails the connection is discarded rather than used with the wrong zone.
+//
+// Speed: the functions run far from the database, so opening a connection
+// (TCP + TLS + login + SET) costs several slow round trips. pg's default closes
+// idle connections after 10 s, which meant nearly every click in the admin paid
+// that again. Keeping them for 2 minutes lets normal clicking reuse one.
 export function createDbAdapter(connectionString = process.env.DATABASE_URL) {
   const pool = new pg.Pool({
     connectionString,
+    idleTimeoutMillis: 120_000,
+    keepAlive: true,
+    // Scripts (seed etc.) may still exit while idle connections are kept.
+    allowExitOnIdle: true,
     onConnect: async (client) => {
       await client.query("SET TIME ZONE 'UTC'");
     },
   });
+  // An idle connection the server (or the network) dropped emits an error on
+  // the pool; pg then removes it. Without a listener Node would crash.
+  pool.on("error", (err) => console.warn("[db] idle connection dropped:", err.message));
   return new PrismaPg(pool);
 }

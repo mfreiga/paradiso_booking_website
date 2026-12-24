@@ -120,7 +120,7 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link href="/intern/appointments" className="text-sm text-neutral-500 hover:text-neutral-900">
+      <Link prefetch href="/intern/appointments" className="text-sm text-neutral-500 hover:text-neutral-900">
         {c.back} {c.nav.appointments}
       </Link>
 
@@ -215,7 +215,7 @@ export default async function AppointmentDetailPage({ params }: { params: Promis
                 </form>
               ))
             ) : (
-              <Link href={`/intern/appointments/${a.id}/move`} className={btn}>
+              <Link prefetch href={`/intern/appointments/${a.id}/move`} className={btn}>
                 {t.move}
               </Link>
             )}

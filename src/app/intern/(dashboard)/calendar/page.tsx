@@ -141,13 +141,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <Link
+          <Link prefetch
             href={`/intern/appointments/new${view === "day" ? `?date=${day.toISODate()}${owner && sp.barber ? `&barber=${sp.barber}` : ""}` : ""}`}
             className="rounded-lg bg-orange-500 px-3 py-1.5 font-medium text-white hover:bg-orange-600"
           >
             {t.newAppt}
           </Link>
-          <Link href="/intern/time-off" className={btn}>
+          <Link prefetch href="/intern/time-off" className={btn}>
             {c.nav.timeOff}
           </Link>
         </div>
@@ -155,30 +155,30 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-sm">
-          <Link href={nav(prev)} className={btn} aria-label={t.back}>
+          <Link prefetch href={nav(prev)} className={btn} aria-label={t.back}>
             {c.prev}
           </Link>
-          <Link href={view === "day" ? href({ date: today.toISODate()! }) : href({ week: undefined })} className={btn}>
+          <Link prefetch href={view === "day" ? href({ date: today.toISODate()! }) : href({ week: undefined })} className={btn}>
             {t.today}
           </Link>
-          <Link href={nav(next)} className={btn} aria-label={t.forward}>
+          <Link prefetch href={nav(next)} className={btn} aria-label={t.forward}>
             {c.next}
           </Link>
           <span className="mx-1 h-6 w-px bg-neutral-200" />
-          <Link href={href({ view: "day", date: (view === "day" ? day : today).toISODate()! })} className={chip(view === "day")}>
+          <Link prefetch href={href({ view: "day", date: (view === "day" ? day : today).toISODate()! })} className={chip(view === "day")}>
             {t.day}
           </Link>
-          <Link href={href({ view: "week", week: rangeStart.toISODate()! })} className={chip(view === "week")}>
+          <Link prefetch href={href({ view: "week", week: rangeStart.toISODate()! })} className={chip(view === "week")}>
             {t.weekTab}
           </Link>
         </div>
         {owner && (
           <div className="flex flex-wrap gap-1.5">
-            <Link href={href({ barber: undefined })} className={chip(!sp.barber)}>
+            <Link prefetch href={href({ barber: undefined })} className={chip(!sp.barber)}>
               {t.all}
             </Link>
             {stylists.map((s) => (
-              <Link key={s.id} href={href({ barber: s.id })} className={chip(sp.barber === s.id)}>
+              <Link prefetch key={s.id} href={href({ barber: s.id })} className={chip(sp.barber === s.id)}>
                 {s.name}
               </Link>
             ))}

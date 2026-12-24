@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth-guard";
 import { getAdminLocale } from "@/lib/admin-locale";
-import { generatePassword, hashPassword } from "@/lib/password";
+import { generatePassword, hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
 
 const isArabic = async () => (await getAdminLocale()) === "ar";
 
@@ -53,12 +53,19 @@ export async function createLogin(input: {
   return { ok: true, username, password };
 }
 
-/** New one-time password (e.g. forgotten). Returned once to the owner's screen. */
-export async function resetLoginPassword(userId: string): Promise<NewLogin> {
+/**
+ * Owner sets a password of their choice (easy to remember, e.g. "steven-2026")
+ * or, with an empty value, a new generated one. Returned once to the screen.
+ */
+export async function setLoginPassword(userId: string, chosen: string): Promise<NewLogin> {
   await requireAdmin();
+  const ar = await isArabic();
+  const password = chosen.trim() || generatePassword();
+  if (password.length < MIN_PASSWORD_LENGTH)
+    return { ok: false, error: ar ? `كلمة المرور تحتاج ${MIN_PASSWORD_LENGTH} أحرف على الأقل.` : `Das Passwort braucht mindestens ${MIN_PASSWORD_LENGTH} Zeichen.` };
+  if (password.length > 200) return { ok: false, error: ar ? "كلمة المرور طويلة جداً." : "Das Passwort ist zu lang." };
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { username: true } });
-  if (!user?.username) return { ok: false, error: (await isArabic()) ? "الحساب غير موجود." : "Zugang nicht gefunden." };
-  const password = generatePassword();
+  if (!user?.username) return { ok: false, error: ar ? "الحساب غير موجود." : "Zugang nicht gefunden." };
   await prisma.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(password) } });
   return { ok: true, username: user.username, password };
 }

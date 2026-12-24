@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { createLogin, createLoginsForAll, resetLoginPassword, type BulkLogins, type NewLogin } from "@/app/intern/(dashboard)/team/actions";
+import { createLogin, createLoginsForAll, setLoginPassword, type BulkLogins, type NewLogin } from "@/app/intern/(dashboard)/team/actions";
 import { bi } from "@/lib/admin-i18n";
 import { useAdminLocale } from "@/components/admin-lang-switch";
 
@@ -30,8 +30,13 @@ const T = bi(
     emailHint: "(optional, Login auch damit)",
     creating: "Wird angelegt…",
     create: "Zugang anlegen",
-    resetAsk: "Neues Passwort erzeugen? Das alte gilt dann nicht mehr.",
-    reset: "Neues Passwort",
+    changePw: "Passwort ändern",
+    pwLabel: "Neues Passwort",
+    pwHint: (n: number) => `mind. ${n} Zeichen – leer lassen = zufällig erzeugen`,
+    pwExample: (u: string) => `z. B. ${u}-2026`,
+    save: "Speichern",
+    cancel: "Abbrechen",
+    saved: "Gespeichert – das alte Passwort gilt nicht mehr:",
     bulkFor: "Login anlegen für:",
     bulkCreate: (n: number) => (n === 1 ? "1 Login anlegen" : `${n} Logins anlegen`),
     bulkReady: "Die Passwörter siehst du nur jetzt:",
@@ -62,8 +67,13 @@ const T = bi(
     emailHint: "(اختياري، يمكن الدخول به أيضاً)",
     creating: "جارٍ الإنشاء…",
     create: "إنشاء الحساب",
-    resetAsk: "إنشاء كلمة مرور جديدة؟ القديمة لن تعمل بعدها.",
-    reset: "كلمة مرور جديدة",
+    changePw: "تغيير كلمة المرور",
+    pwLabel: "كلمة المرور الجديدة",
+    pwHint: (n: number) => `${n} أحرف على الأقل – اتركه فارغاً = إنشاء تلقائي`,
+    pwExample: (u: string) => `مثلاً ${u}-2026`,
+    save: "حفظ",
+    cancel: "إلغاء",
+    saved: "تم الحفظ – كلمة المرور القديمة لم تعد تعمل:",
     bulkFor: "إنشاء حساب لـ:",
     bulkCreate: (n: number) => (n === 1 ? "إنشاء حساب واحد" : `إنشاء ${n} حسابات`),
     bulkReady: "كلمات المرور تظهر الآن فقط:",
@@ -76,13 +86,13 @@ const T = bi(
 const input = "mt-1 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm";
 
 /** Shows a freshly generated password once, with a copy button. */
-function OneTimePassword({ result }: { result: Extract<NewLogin, { ok: true }> }) {
+function OneTimePassword({ result, title }: { result: Extract<NewLogin, { ok: true }>; title?: string }) {
   const t = T[useAdminLocale()];
   const [copied, setCopied] = useState(false);
   const text = t.copyText(result.username, result.password);
   return (
     <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm">
-      <p className="font-medium text-green-900">{t.ready}</p>
+      <p className="font-medium text-green-900">{title ?? t.ready}</p>
       <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 font-mono text-base">
         <dt className="text-green-800">{t.user}</dt>
         <dd dir="ltr" className="text-start">{result.username}</dd>
@@ -172,24 +182,55 @@ export function TeamLoginForm({ stylists }: { stylists: { id: string; name: stri
   );
 }
 
-export function ResetPasswordButton({ userId }: { userId: string }) {
+/** Owner changes a team member's password: own easy one, or a generated one. */
+export function ChangePasswordButton({ userId, username, min }: { userId: string; username: string; min: number }) {
   const t = T[useAdminLocale()];
+  const [open, setOpen] = useState(false);
+  const [pw, setPw] = useState("");
   const [result, setResult] = useState<NewLogin | null>(null);
   const [pending, startTransition] = useTransition();
-  if (result?.ok) return <OneTimePassword result={result} />;
+  const btn = "rounded border border-neutral-300 px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100";
+
+  if (result?.ok) return <div className="basis-full"><OneTimePassword result={result} title={t.saved} /></div>;
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className={btn}>
+        {t.changePw}
+      </button>
+    );
   return (
-    <button
-      type="button"
-      disabled={pending}
-      onClick={() => {
-        if (window.confirm(t.resetAsk)) {
-          startTransition(async () => setResult(await resetLoginPassword(userId)));
-        }
+    <form
+      className="basis-full rounded-xl border border-neutral-200 bg-neutral-50 p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        startTransition(async () => setResult(await setLoginPassword(userId, pw)));
       }}
-      className="rounded border border-neutral-300 px-2 py-1 text-xs text-neutral-600 hover:bg-neutral-100"
     >
-      {pending ? "…" : t.reset}
-    </button>
+      <label className="block text-sm font-medium text-neutral-700">
+        {t.pwLabel}
+        <input
+          value={pw}
+          onChange={(e) => setPw(e.target.value)}
+          placeholder={t.pwExample(username)}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          dir="ltr"
+          className={input}
+          autoFocus
+        />
+      </label>
+      <p className="mt-1 text-xs text-neutral-500">{t.pwHint(min)}</p>
+      {result && !result.ok && <p className="mt-2 text-sm text-red-700">{result.error}</p>}
+      <div className="mt-3 flex gap-2">
+        <button disabled={pending} className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600 disabled:opacity-60">
+          {pending ? "…" : t.save}
+        </button>
+        <button type="button" onClick={() => { setOpen(false); setPw(""); setResult(null); }} className="rounded-lg border border-neutral-300 px-4 py-2 text-sm hover:bg-neutral-100">
+          {t.cancel}
+        </button>
+      </div>
+    </form>
   );
 }
 

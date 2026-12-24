@@ -126,14 +126,14 @@ export default async function AppointmentsAdminPage({
             {t.count(appts.length)}
           </p>
         </div>
-        <Link href="/intern/appointments/new" className="shrink-0 rounded-full bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600">
+        <Link prefetch href="/intern/appointments/new" className="shrink-0 rounded-full bg-orange-500 px-4 py-2 text-sm font-medium text-white hover:bg-orange-600">
           {t.newBooking}
         </Link>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {TABS.map((k) => (
-          <Link key={k} href={link({ tab: k })} className={chip(tab === k)}>
+          <Link prefetch key={k} href={link({ tab: k })} className={chip(tab === k)}>
             {t.tabs[k]}
           </Link>
         ))}
@@ -151,11 +151,11 @@ export default async function AppointmentsAdminPage({
       </div>
       {owner && (
       <div className="mt-2 flex flex-wrap gap-1.5">
-        <Link href={link({ barber: undefined })} className={chip(!sp.barber)}>
+        <Link prefetch href={link({ barber: undefined })} className={chip(!sp.barber)}>
           {t.all}
         </Link>
         {barbers.map((b) => (
-          <Link key={b.id} href={link({ barber: b.id })} className={chip(sp.barber === b.id)}>
+          <Link prefetch key={b.id} href={link({ barber: b.id })} className={chip(sp.barber === b.id)}>
             {b.name}
           </Link>
         ))}
