@@ -25,14 +25,14 @@ export default async function ReviewPage({
   if (!appt) {
     return (
       <CustomerShell locale={locale}>
-        <p className="text-center text-neutral-400">{t.invalid}</p>
+        <p className="text-center text-muted">{t.invalid}</p>
       </CustomerShell>
     );
   }
   if (appt.review) {
     return (
       <CustomerShell locale={locale}>
-        <p className="rounded-lg bg-green-500/10 p-4 text-center text-sm text-green-400">
+        <p className="rounded-lg bg-green-500/10 p-4 text-center text-sm text-green-700">
           {t.already}
         </p>
       </CustomerShell>
@@ -41,7 +41,7 @@ export default async function ReviewPage({
   if (appt.status === "CANCELLED") {
     return (
       <CustomerShell locale={locale}>
-        <p className="text-center text-neutral-400">{t.cancelledNo}</p>
+        <p className="text-center text-muted">{t.cancelledNo}</p>
       </CustomerShell>
     );
   }
@@ -49,14 +49,14 @@ export default async function ReviewPage({
   if (!past) {
     return (
       <CustomerShell locale={locale}>
-        <p className="text-center text-neutral-400">{t.tooEarly}</p>
+        <p className="text-center text-muted">{t.tooEarly}</p>
       </CustomerShell>
     );
   }
 
   return (
     <CustomerShell locale={locale}>
-      <h2 className="text-xl font-semibold">{t.title}</h2>
+      <h1 className="font-display text-4xl leading-none">{t.title}</h1>
       <div className="mt-4">
         <ReviewForm token={token} barberName={appt.stylist.name} locale={locale} />
       </div>

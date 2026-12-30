@@ -1,17 +1,29 @@
 @import "tailwindcss";
 
+/*
+ * Customer site palette, taken from the salon itself: warm white walls,
+ * the red of the PARADISO sign and the red leather chairs, dark ink text.
+ * The admin area (/intern) keeps its own neutral Tailwind colours.
+ */
 :root {
-  /* Site theme is dark by design — identical in OS light and dark mode. */
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  --background: #f6f2ec;
+  --foreground: #1a1714;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-paper: #f6f2ec;
+  --color-sand: #ede6dc;
+  --color-ink: #1a1714;
+  --color-muted: #6f675e;
+  --color-line: #e2dacf;
+  --color-line-strong: #c9bfb2;
+  --color-brand: #b3262a;
+  --color-brand-dark: #931e22;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-playfair);
+  --font-display: var(--font-serif);
 }
 
 body {
@@ -20,7 +32,18 @@ body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-/* Display font for headings (Playfair Display via next/font) */
+/* Display face for headings (Instrument Serif, a single regular weight).
+   Unlayered, so it wins over `font-semibold` utilities on headings. */
 .font-display {
-  font-family: var(--font-playfair), Georgia, serif;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Price lists: name ······ price */
+.leader {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 1px dotted var(--color-line-strong);
+  transform: translateY(-0.3em);
 }

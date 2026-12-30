@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-/** The orange-P-on-black app icon (same as app/icon.svg) as a PNG of the given size. */
+/** The light-P-on-red app icon (same as app/icon.svg) as a PNG of the given size. */
 export function brandIcon(size: number) {
   return new ImageResponse(
     (
@@ -11,10 +11,10 @@ export function brandIcon(size: number) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0a0a0a",
-          color: "#f97316",
+          background: "#b3262a",
+          color: "#f6f2ec",
           fontSize: size * 0.62,
-          fontWeight: 700,
+          fontStyle: "italic",
           fontFamily: "Georgia, serif",
         }}
       >

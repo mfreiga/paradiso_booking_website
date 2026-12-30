@@ -29,16 +29,16 @@ export function ReviewForm({
   if (done) {
     return (
       <div className="space-y-4">
-        <p className="rounded-lg bg-green-500/10 p-4 text-sm text-green-400">{t.thanks}</p>
+        <p className="rounded-lg bg-green-500/10 p-4 text-sm text-green-700">{t.thanks}</p>
         {/* Happy customers: invite a public Google review too — that's what new customers read. */}
         {rating >= 4 && (
-          <div className="rounded-lg border border-white/10 bg-white/5 p-4 text-sm text-neutral-300">
+          <div className="rounded-lg border border-line bg-white p-4 text-sm text-ink/80">
             <p>{t.googleAsk}</p>
             <a
               href={GOOGLE_PROFILE_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-block rounded-full bg-orange-500 px-5 py-2 text-sm font-medium text-white hover:bg-orange-600"
+              className="mt-3 inline-block rounded-md bg-brand px-5 py-2 text-sm font-medium text-white hover:bg-brand-dark"
             >
               ★ {t.googleButton}
             </a>
@@ -63,7 +63,7 @@ export function ReviewForm({
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-neutral-300">
+      <p className="text-sm text-ink/80">
         {t.how} {barberName}?
       </p>
       <div className="flex gap-1 text-4xl">
@@ -74,7 +74,7 @@ export function ReviewForm({
             onMouseEnter={() => setHover(n)}
             onMouseLeave={() => setHover(0)}
             onClick={() => setRating(n)}
-            className={(hover || rating) >= n ? "text-amber-400" : "text-neutral-700"}
+            className={(hover || rating) >= n ? "text-amber-500" : "text-line-strong"}
             aria-label={`${n} ${t.stars}`}
           >
             ★
@@ -87,13 +87,13 @@ export function ReviewForm({
         rows={3}
         maxLength={REVIEW_COMMENT_MAX}
         placeholder={t.placeholder}
-        className="w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm text-white outline-none focus:border-orange-500"
+        className="w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm text-ink outline-none focus:border-brand"
       />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-red-700">{error}</p>}
       <button
         onClick={submit}
         disabled={pending}
-        className="rounded-full bg-orange-500 px-6 py-2.5 text-sm font-medium text-white disabled:opacity-40"
+        className="rounded-md bg-brand px-6 py-2.5 text-sm font-medium text-white disabled:opacity-40"
       >
         {pending ? t.sending : t.send}
       </button>

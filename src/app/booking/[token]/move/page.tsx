@@ -30,12 +30,12 @@ export default async function MoveBookingPage({ params }: { params: Promise<{ to
   if (!appt || !active || tooLate) {
     return (
       <CustomerShell locale={locale}>
-        <p className="text-center text-neutral-400">
+        <p className="text-center text-muted">
           {!appt ? t.notFound : !active ? t.cancelled : `${t.tooLateMove}${setting?.shopPhone ? `: ${setting.shopPhone}` : ""}.`}
         </p>
         {appt && (
           <p className="mt-4 text-center">
-            <Link href={`/booking/${token}`} className="text-sm text-neutral-400 underline">
+            <Link href={`/booking/${token}`} className="text-sm text-muted underline">
               {t.back}
             </Link>
           </p>
@@ -49,11 +49,11 @@ export default async function MoveBookingPage({ params }: { params: Promise<{ to
 
   return (
     <CustomerShell locale={locale}>
-      <Link href={`/booking/${token}`} className="text-sm text-neutral-400 hover:text-white">
+      <Link href={`/booking/${token}`} className="text-sm text-muted hover:text-ink">
         ← {t.back}
       </Link>
       <h2 className="mt-2 text-xl font-semibold">{t.moveTitle}</h2>
-      <p className="mb-4 mt-1 text-sm text-neutral-400">
+      <p className="mb-4 mt-1 text-sm text-muted">
         {t.moveCurrent}: {current} · {appt.stylist.name}
       </p>
       <RescheduleForm
