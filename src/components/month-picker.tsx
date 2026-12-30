@@ -55,12 +55,12 @@ export function MonthPicker({
   const shift = (delta: number) => onMonthChange(ymd(new Date(y, m - 1 + delta, 1)).slice(0, 7));
 
   const dark = theme === "dark";
-  const box = dark ? "border-white/10 bg-white/5" : "border-neutral-200 bg-white";
-  const arrow = `flex h-9 w-9 items-center justify-center rounded-full text-lg disabled:opacity-25 ${dark ? "hover:bg-white/10" : "hover:bg-neutral-100"} disabled:hover:bg-transparent`;
+  const box = dark ? "border-line bg-white" : "border-neutral-200 bg-white";
+  const arrow = `flex h-9 w-9 items-center justify-center rounded-full text-lg disabled:opacity-25 ${dark ? "hover:bg-ink/5" : "hover:bg-neutral-100"} disabled:hover:bg-transparent`;
   const openCls = dark
-    ? "border border-white/15 hover:border-orange-500 hover:bg-orange-500/10"
+    ? "border border-line-strong font-medium hover:border-brand hover:bg-brand/10"
     : "border border-neutral-300 hover:border-orange-500 hover:bg-orange-50";
-  const closedCls = dark ? "text-neutral-700" : "text-neutral-300";
+  const closedCls = dark ? "text-line-strong" : "text-neutral-300";
 
   return (
     <div className={`rounded-2xl border p-3 ${box}`}>
@@ -71,13 +71,13 @@ export function MonthPicker({
         </button>
         <span className="text-sm font-medium">
           {first.toLocaleDateString(locale, { month: "long", year: "numeric" })}
-          {loading && <span className="ms-2 inline-block animate-pulse text-neutral-400">…</span>}
+          {loading && <span className={`ms-2 inline-block animate-pulse ${dark ? "text-muted" : "text-neutral-400"}`}>…</span>}
         </span>
         <button type="button" onClick={() => shift(1)} disabled={!canNext} aria-label={nextLabel} className={arrow}>
           <span className="inline-block rtl:-scale-x-100">›</span>
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-xs text-neutral-500">
+      <div className={`grid grid-cols-7 gap-1 text-center text-xs ${dark ? "text-muted" : "text-neutral-500"}`}>
         {[1, 2, 3, 4, 5, 6, 7].map((wd) => (
           <div key={wd} className="py-1">
             {weekdaysShort[wd]}
@@ -96,7 +96,7 @@ export function MonthPicker({
               type="button"
               disabled={!open}
               onClick={() => onPick(ds)}
-              className={`aspect-square rounded-lg text-sm transition ${selected ? "bg-orange-500 font-semibold text-white" : open ? openCls : closedCls}`}
+              className={`aspect-square rounded-lg text-sm transition ${selected ? `${dark ? "bg-brand" : "bg-orange-500"} font-semibold text-white` : open ? openCls : closedCls}`}
             >
               {d.getDate()}
             </button>

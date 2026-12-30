@@ -11,17 +11,17 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   const en = typeof document !== "undefined" && document.documentElement.lang === "en";
 
   return (
-    <main className="flex min-h-screen flex-1 items-center justify-center bg-neutral-950 px-6 text-center text-neutral-100">
+    <main className="flex min-h-screen flex-1 items-center justify-center bg-paper px-6 text-center text-ink">
       <div>
         <h1 className="font-display text-4xl font-semibold">{en ? "Something went wrong" : "Da ist etwas schiefgelaufen"}</h1>
-        <p className="mx-auto mt-3 max-w-sm text-neutral-400">
+        <p className="mx-auto mt-3 max-w-sm text-muted">
           {en ? "Please try again. If it keeps happening, just give us a call: 089 57933371." : "Bitte versuch es nochmal. Wenn es weiter nicht klappt, ruf uns einfach an: 089 57933371."}
         </p>
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button onClick={reset} className="rounded-full bg-orange-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-orange-600">
+          <button onClick={reset} className="rounded-md bg-brand px-6 py-2.5 text-sm font-medium text-white hover:bg-brand-dark">
             {en ? "Try again" : "Nochmal versuchen"}
           </button>
-          <Link href="/" className="rounded-full border border-white/20 px-6 py-2.5 text-sm font-medium hover:bg-white/10">
+          <Link href="/" className="rounded-md border border-line-strong px-6 py-2.5 text-sm font-medium hover:bg-ink/5">
             {en ? "Home page" : "Zur Startseite"}
           </Link>
         </div>

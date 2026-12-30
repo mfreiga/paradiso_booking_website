@@ -105,17 +105,16 @@ const clock = (d: Date, l: Locale) => (l === "de" ? `${fmtTime(d, l)} Uhr` : fmt
 // ── shared layout ──────────────────────────────────────────────────────────
 function button(href: string, label: string, primary = true) {
   const style = primary
-    ? "background:#ea580c;color:#fff"
-    : "background:#fff;color:#171717;border:1px solid #d4d4d4";
-  return `<a href="${esc(href)}" style="display:inline-block;${style};padding:11px 20px;border-radius:9999px;text-decoration:none;font-weight:600;margin:0 8px 8px 0">${esc(label)}</a>`;
+    ? "background:#b3262a;color:#fff"
+    : "background:#fff;color:#171717;border:1px solid #c9bfb2";
+  return `<a href="${esc(href)}" style="display:inline-block;${style};padding:11px 20px;border-radius:6px;text-decoration:none;font-weight:600;margin:0 8px 8px 0">${esc(label)}</a>`;
 }
 
 function layout(lang: Locale, body: string, footer: string) {
   return `<!doctype html>
-<html lang="${lang}"><body style="margin:0;background:#fafafa;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#171717;line-height:1.5">
+<html lang="${lang}"><body style="margin:0;background:#f6f2ec;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1a1714;line-height:1.5">
   <div style="max-width:480px;margin:0 auto;padding:24px">
-    <p style="letter-spacing:.2em;text-transform:uppercase;color:#ea580c;font-size:12px;font-weight:600;margin:0">Hairstyling</p>
-    <h1 style="margin:4px 0 20px;font-size:24px">Paradiso</h1>
+    <p style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:32px;color:#b3262a">Paradiso</p>
     ${body}
     <p style="color:#737373;font-size:12px;margin-top:28px;border-top:1px solid #e5e5e5;padding-top:12px">${footer}</p>
   </div>

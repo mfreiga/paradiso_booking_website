@@ -6,11 +6,11 @@ export const metadata: Metadata = { title: "Datenschutzerklärung" };
 // TODO(shop): Verantwortliche:n benennen und Erklärung rechtlich prüfen lassen.
 export default function DatenschutzPage() {
   return (
-    <main className="min-h-screen bg-neutral-950 px-6 py-16 text-neutral-100">
+    <main className="min-h-screen bg-paper px-6 py-16 text-ink">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/"
-          className="text-sm text-neutral-400 transition hover:text-white"
+          className="text-sm text-muted transition hover:text-ink"
         >
           ← Zurück zur Startseite
         </Link>
@@ -18,9 +18,9 @@ export default function DatenschutzPage() {
           Datenschutzerklärung
         </h1>
 
-        <div className="mt-8 space-y-6 text-sm leading-relaxed text-neutral-300">
+        <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink/80">
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               1. Verantwortlicher
             </h2>
             <p className="mt-2">
@@ -30,7 +30,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               2. Daten bei der Online-Terminbuchung
             </h2>
             <p className="mt-2">
@@ -51,7 +51,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               3. E-Mail-Benachrichtigungen
             </h2>
             <p className="mt-2">
@@ -68,7 +68,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">4. Hosting und Datenbank</h2>
+            <h2 className="text-base font-semibold text-ink">4. Hosting und Datenbank</h2>
             <p className="mt-2">
               Diese Website wird bei Netlify gehostet. Beim Aufruf der Seite
               werden technisch notwendige Daten (z.&nbsp;B. IP-Adresse,
@@ -94,7 +94,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               5. Externe Inhalte
             </h2>
             <p className="mt-2">
@@ -108,7 +108,7 @@ export default function DatenschutzPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               6. Deine Rechte
             </h2>
             <p className="mt-2">

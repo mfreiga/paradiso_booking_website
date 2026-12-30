@@ -20,7 +20,7 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
 
   return (
     <div
-      className="flex items-center rounded-full border border-white/15 bg-white/5 p-0.5 text-xs font-semibold"
+      className="flex items-center rounded-full border border-line bg-white p-0.5 text-xs font-semibold"
       role="group"
       aria-label="Sprache / Language"
     >
@@ -29,10 +29,10 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
           key={lang}
           onClick={() => setLang(lang)}
           aria-pressed={locale === lang}
-          className={`rounded-full px-2.5 py-1 uppercase transition ${
+          className={`rounded-md px-2.5 py-1 uppercase transition ${
             locale === lang
-              ? "bg-orange-500 text-white"
-              : "text-neutral-400 hover:text-white"
+              ? "bg-brand text-white"
+              : "text-muted hover:text-ink"
           }`}
         >
           {lang}

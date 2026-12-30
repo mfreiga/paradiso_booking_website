@@ -117,7 +117,7 @@ export function RescheduleForm({
 
   const dark = theme === "dark";
   const slotCls = (active: boolean) =>
-    `rounded-lg border py-2 text-sm ${active ? "border-orange-500 bg-orange-500 text-white" : dark ? "border-white/15 hover:border-orange-500" : "border-neutral-300 hover:border-orange-500"}`;
+    `rounded-lg border py-2 text-sm ${active ? (dark ? "border-brand bg-brand text-white" : "border-orange-500 bg-orange-500 text-white") : dark ? "border-line hover:border-brand" : "border-neutral-300 hover:border-orange-500"}`;
   const fmt = (iso: string) => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" }).format(new Date(iso));
   const groups = [
     { label: labels.morning, slots: slots.filter((s) => hourInBerlin(s) < 12) },
@@ -133,7 +133,7 @@ export function RescheduleForm({
           <select
             value={barberId}
             onChange={(e) => changeBarber(e.target.value)}
-            className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm ${dark ? "border-neutral-700 bg-neutral-900" : "border-neutral-300 bg-white"}`}
+            className={`mt-1 w-full rounded-lg border px-3 py-2 text-sm ${dark ? "border-line-strong bg-white" : "border-neutral-300 bg-white"}`}
           >
             {barbers.map((b) => (
               <option key={b.id} value={b.id}>
@@ -164,13 +164,13 @@ export function RescheduleForm({
         </p>
       )}
       {loadingSlots ? (
-        <p className="text-sm text-neutral-500">{labels.loading}</p>
+        <p className={`text-sm ${dark ? "text-muted" : "text-neutral-500"}`}>{labels.loading}</p>
       ) : date && slots.length === 0 ? (
-        <p className="text-sm text-neutral-500">{labels.noSlots}</p>
+        <p className={`text-sm ${dark ? "text-muted" : "text-neutral-500"}`}>{labels.noSlots}</p>
       ) : (
         groups.map((g) => (
           <div key={g.label}>
-            <div className="mb-2 text-xs font-medium uppercase tracking-wider text-neutral-500">{g.label}</div>
+            <div className={`mb-2 text-xs font-medium uppercase tracking-wider ${dark ? "text-muted" : "text-neutral-500"}`}>{g.label}</div>
             <div className="grid grid-cols-4 gap-2">
               {g.slots.map((s) => (
                 <button key={s} type="button" onClick={() => setSlot(s)} className={slotCls(slot === s)}>
@@ -181,12 +181,12 @@ export function RescheduleForm({
           </div>
         ))
       )}
-      {error && <p className={`rounded-lg p-3 text-sm ${dark ? "bg-red-500/10 text-red-400" : "bg-red-50 text-red-700"}`}>{error}</p>}
+      {error && <p className={`rounded-lg p-3 text-sm bg-red-50 text-red-700`}>{error}</p>}
       <button
         type="button"
         onClick={confirm}
         disabled={!slot || pending}
-        className="w-full rounded-full bg-orange-500 px-6 py-3 text-sm font-medium text-white disabled:opacity-40"
+        className={`w-full rounded-md px-6 py-3 text-sm font-medium text-white disabled:opacity-40 ${dark ? "bg-brand hover:bg-brand-dark" : "bg-orange-500 hover:bg-orange-600"}`}
       >
         {pending && slot ? labels.moving : labels.confirm}
         {slot && !pending ? ` (${new Date(slot).toLocaleDateString(locale, { day: "2-digit", month: "2-digit", timeZone: "Europe/Berlin" })}, ${fmt(slot)})` : ""}

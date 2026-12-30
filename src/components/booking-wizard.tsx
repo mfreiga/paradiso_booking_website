@@ -81,9 +81,9 @@ function pickVariant(s: Service, length: Length): Variant {
 
 function Stars({ value }: { value: number }) {
   return (
-    <span className="text-amber-400" aria-label={`${value}/5`}>
+    <span className="text-amber-500" aria-label={`${value}/5`}>
       {"★".repeat(Math.round(value))}
-      <span className="text-neutral-600">{"★".repeat(5 - Math.round(value))}</span>
+      <span className="text-muted">{"★".repeat(5 - Math.round(value))}</span>
     </span>
   );
 }
@@ -232,7 +232,7 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
   const header = (title: string, back?: () => void) => (
     <div className="mb-4 flex items-center gap-3">
       {back && (
-        <button onClick={back} className="text-sm text-neutral-400 hover:text-white">
+        <button onClick={back} className="text-sm text-muted hover:text-ink">
           {t.back}
         </button>
       )}
@@ -244,11 +244,11 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
 
   /** What's selected so far, shown above the later steps. */
   const selection = () => (
-    <div className="mb-4 rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-sm">
+    <div className="mb-4 rounded-md border border-line bg-white px-4 py-2.5 text-sm">
       <div className="font-medium">
         {items.map((it) => serviceLabel(it.service) + (length && isTiered(it.service) ? ` (${t.lengths[length]})` : "")).join(", ")}
       </div>
-      <div className="text-neutral-400">
+      <div className="text-muted">
         {priceText} · ≈ {fmtDur(totalDuration)}
         {slotBarber && step === "details" ? ` · ${t.with} ${slotBarber.name}` : ""}
       </div>
@@ -256,17 +256,17 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
   );
 
   const summaryBar = (cta: string, onClick: () => void, disabled?: boolean) => (
-    <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-3 border-t border-white/10 bg-neutral-950/90 py-3 backdrop-blur">
+    <div className="sticky bottom-0 mt-6 flex items-center justify-between gap-3 border-t border-line bg-paper/90 py-3 backdrop-blur">
       <div className="text-sm">
         <div className="font-medium">
           {selected.size} {selected.size === 1 ? t.service : t.services} · {priceText}
         </div>
-        <div className="text-neutral-400">≈ {fmtDur(totalDuration)}</div>
+        <div className="text-muted">≈ {fmtDur(totalDuration)}</div>
       </div>
       <button
         onClick={onClick}
         disabled={disabled}
-        className="rounded-full bg-orange-500 px-6 py-2.5 text-sm font-medium text-white disabled:opacity-40"
+        className="rounded-md bg-brand px-6 py-2.5 text-sm font-medium text-white disabled:opacity-40"
       >
         {cta}
       </button>
@@ -289,25 +289,22 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
   const workingWeekdays = new Set(pickBarbers.flatMap((b) => b.workingWeekdays));
 
   return (
-    <main className="min-h-screen bg-neutral-950 text-neutral-100">
-      <div className="mx-auto max-w-xl px-4 py-8">
-        <div className="mb-2 flex justify-end">
+    <main className="min-h-screen bg-paper text-ink">
+      <header className="border-b border-line">
+        <div className="mx-auto flex h-16 max-w-xl items-center justify-between px-4">
+          <Link href="/" className="font-display text-3xl italic text-brand">
+            Paradiso
+          </Link>
           <LanguageSwitch locale={locale} />
         </div>
-        <div className="mb-6 text-center">
-          <p className="text-xs font-medium uppercase tracking-[0.3em] text-orange-400">{t.kicker}</p>
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
-            <Link href="/" className="transition hover:text-orange-400">
-              Paradiso
-            </Link>{" "}
-            · {t.title}
-          </h1>
-        </div>
+      </header>
+      <div className="mx-auto max-w-xl px-4 py-8">
+        <h1 className="font-display mb-6 text-5xl leading-none">{t.title}</h1>
 
         {/* STEP: services */}
         {step === "services" && (
           <div>
-            <div className="mb-5 flex rounded-full bg-white/10 p-1">
+            <div className="mb-6 flex rounded-lg bg-ink/5 p-1">
               {(["MEN", "WOMEN"] as const).map((g) => (
                 <button
                   key={g}
@@ -316,7 +313,7 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                     setSelected(new Set());
                     setLength(null);
                   }}
-                  className={`flex-1 rounded-full px-4 py-2 text-center text-sm font-medium outline-none transition ${gender === g ? "bg-orange-500 text-white shadow-sm" : "text-neutral-400 hover:text-white"}`}
+                  className={`flex-1 rounded-md px-4 py-2 text-center text-sm font-medium outline-none transition ${gender === g ? "bg-brand text-white shadow-sm" : "text-muted hover:text-ink"}`}
                 >
                   {g === "WOMEN" ? t.women : t.men}
                 </button>
@@ -325,7 +322,7 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
             {header(t.whatTitle)}
             {genderCats.some((c) => c.services.some((s) => s.isPopular)) && (
               <div className="mb-5">
-                <div className="mb-2 text-sm font-medium text-neutral-400">{t.popular}</div>
+                <div className="mb-2 text-sm font-medium text-muted">{t.popular}</div>
                 <div className="flex flex-wrap gap-2">
                   {genderCats
                     .flatMap((c) => c.services)
@@ -334,7 +331,7 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                       <button
                         key={s.id}
                         onClick={() => toggle(s.id)}
-                        className={`rounded-full border px-4 py-2 text-sm ${selected.has(s.id) ? "border-orange-500 bg-orange-500/15 text-orange-300" : "border-white/15 hover:border-white/40"}`}
+                        className={`rounded-full border px-4 py-2 text-sm ${selected.has(s.id) ? "border-brand bg-brand/10 text-brand" : "border-line hover:border-ink/40"}`}
                       >
                         {serviceLabel(s)}
                       </button>
@@ -344,9 +341,14 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
             )}
             <div className="grid grid-cols-1 items-start gap-2 sm:grid-cols-2">
               {genderCats.map((c) => (
-                <details key={c.id} className="rounded-xl border border-white/10 bg-white/5">
-                  <summary className="cursor-pointer px-4 py-3 text-sm font-medium">{tName(c.name, locale, c.nameEn)}</summary>
-                  <ul className="border-t border-white/10">
+                <details key={c.id} className="group rounded-md border border-line bg-white">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                    {tName(c.name, locale, c.nameEn)}
+                    <span className="text-lg font-light text-brand transition-transform group-open:rotate-45" aria-hidden>
+                      +
+                    </span>
+                  </summary>
+                  <ul className="border-t border-line">
                     {c.services.map((s) => {
                       const min = Math.min(...s.variants.map((v) => v.priceCents));
                       const from = isTiered(s) || s.variants.some((v) => ["FROM", "ON_REQUEST"].includes(v.priceType));
@@ -355,16 +357,16 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                         <li key={s.id}>
                           <button
                             onClick={() => toggle(s.id)}
-                            className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm ${sel ? "bg-orange-500/10" : "hover:bg-white/5"}`}
+                            className={`flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm ${sel ? "bg-brand/10" : "hover:bg-ink/5"}`}
                           >
                             <span className="flex items-center gap-2">
-                              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${sel ? "border-orange-500 bg-orange-500 text-white" : "border-neutral-600"}`}>
+                              <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${sel ? "border-brand bg-brand text-white" : "border-line-strong"}`}>
                                 {sel ? "✓" : ""}
                               </span>
                               {serviceLabel(s)}
-                              {s.isAddOn && <span className="rounded-full bg-white/10 px-1.5 text-xs text-neutral-400">{t.extra}</span>}
+                              {s.isAddOn && <span className="rounded-full bg-ink/5 px-1.5 text-xs text-muted">{t.extra}</span>}
                             </span>
-                            <span className="shrink-0 text-neutral-400">
+                            <span className="shrink-0 text-muted">
                               {from ? `${t.from} ` : ""}
                               {euro(min)}
                             </span>
@@ -396,11 +398,11 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                       setLength(l);
                       setStep("barber");
                     }}
-                    className={`rounded-2xl border px-2 py-5 ${length === l ? "border-orange-500 bg-orange-500/15" : "border-white/15 hover:border-orange-400"}`}
+                    className={`rounded-md border px-2 py-5 ${length === l ? "border-brand bg-brand/10" : "border-line hover:border-brand"}`}
                   >
                     <div className="font-medium">{t.lengths[l]}</div>
-                    <div className="mt-1 text-sm text-neutral-300">{euro(price)}</div>
-                    <div className="text-xs text-neutral-500">≈ {fmtDur(dur)}</div>
+                    <div className="mt-1 text-sm text-ink/80">{euro(price)}</div>
+                    <div className="text-xs text-muted">≈ {fmtDur(dur)}</div>
                   </button>
                 );
               })}
@@ -414,18 +416,18 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
             {header(t.whoTitle, () => setStep(needsLength ? "length" : "services"))}
             {selection()}
             {qualifiedBarbers.length === 0 ? (
-              <p className="text-sm text-neutral-400">{t.noCombo}</p>
+              <p className="text-sm text-muted">{t.noCombo}</p>
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 {qualifiedBarbers.length > 1 && (
                   <button
                     onClick={() => chooseBarber(ANY)}
-                    className="col-span-2 flex items-center gap-4 rounded-2xl border border-orange-500/40 bg-orange-500/10 p-4 text-left transition hover:border-orange-400"
+                    className="col-span-2 flex items-center gap-4 rounded-md border border-brand bg-white p-4 text-left transition hover:bg-brand/5"
                   >
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-orange-500 text-xl font-semibold text-white">✓</span>
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-lg text-white">✓</span>
                     <span>
                       <span className="block font-medium">{t.anyTitle}</span>
-                      <span className="block text-sm text-neutral-400">{t.anyText}</span>
+                      <span className="block text-sm text-muted">{t.anyText}</span>
                     </span>
                   </button>
                 )}
@@ -433,22 +435,22 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                   <button
                     key={b.id}
                     onClick={() => chooseBarber(b.id)}
-                    className="flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5 text-left transition hover:border-orange-400"
+                    className="flex flex-col overflow-hidden rounded-md border border-line bg-white text-left transition hover:border-brand"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={b.photoUrl ?? "/barber-placeholder.svg"} alt={b.name} className="h-28 w-full object-cover" />
-                    <div className="flex flex-1 flex-col p-3">
-                      <span className="font-medium">{b.name}</span>
-                      {b.reviewCount > 0 ? (
-                        <div className="mt-0.5 text-sm">
-                          <Stars value={b.avgRating} /> <span className="text-xs text-neutral-400">({b.reviewCount})</span>
+                    {b.photoUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={b.photoUrl} alt={b.name} className="h-28 w-full object-cover" />
+                    )}
+                    <div className="flex flex-1 flex-col p-4">
+                      <span className="font-display text-3xl leading-none">{b.name}</span>
+                      {b.reviewCount > 0 && (
+                        <div className="mt-1 text-sm">
+                          <Stars value={b.avgRating} /> <span className="text-xs text-muted">({b.reviewCount})</span>
                         </div>
-                      ) : (
-                        <div className="mt-0.5 text-xs text-neutral-400">{t.noReviews}</div>
                       )}
-                      {b.bio && <p className="mt-1 line-clamp-2 text-xs text-neutral-400">{tName(b.bio, locale, b.bioEn)}</p>}
+                      {b.bio && <p className="mt-1 line-clamp-2 text-xs text-muted">{tName(b.bio, locale, b.bioEn)}</p>}
                       {b.reviews[0]?.comment && (
-                        <p className="mt-1 line-clamp-2 text-xs italic text-neutral-400">„{b.reviews[0].comment}“</p>
+                        <p className="mt-1 line-clamp-2 text-xs italic text-muted">„{b.reviews[0].comment}“</p>
                       )}
                     </div>
                   </button>
@@ -463,10 +465,10 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
           <div>
             {header(t.whenTitle, () => setStep("barber"))}
             {selection()}
-            <p className="-mt-2 mb-3 text-sm text-neutral-400">
+            <p className="-mt-2 mb-3 text-sm text-muted">
               {barberId === ANY ? t.anyTitle : `${t.with} ${pickBarbers[0]?.name ?? ""}`}
             </p>
-            {error && <div className="mb-3 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{error}</div>}
+            {error && <div className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
             <div className="mb-5">
               <MonthPicker
                 month={month}
@@ -489,14 +491,14 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
               </p>
             )}
             {loadingSlots || (pending && slots.length === 0) ? (
-              <p className="text-sm text-neutral-400">{t.loadingSlots}</p>
+              <p className="text-sm text-muted">{t.loadingSlots}</p>
             ) : !date ? null : slots.length === 0 ? (
-              <p className="text-sm text-neutral-400">{t.noSlots}</p>
+              <p className="text-sm text-muted">{t.noSlots}</p>
             ) : (
               <div className="space-y-4">
                 {slotGroups.map((g) => (
                   <div key={g.label}>
-                    <div className="mb-2 text-xs font-medium uppercase tracking-wider text-neutral-500">{g.label}</div>
+                    <div className="mb-2 text-xs font-medium uppercase tracking-wider text-muted">{g.label}</div>
                     <div className="grid grid-cols-4 gap-2">
                       {g.slots.map((s) => (
                         <button
@@ -506,7 +508,7 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                             setError(null);
                             setStep("details");
                           }}
-                          className="rounded-lg border border-white/15 py-2 text-sm hover:border-orange-500 hover:bg-orange-500/10"
+                          className="rounded-lg border border-line py-2 text-sm hover:border-brand hover:bg-brand/10"
                         >
                           {fmtTime(s.iso)}
                         </button>
@@ -523,11 +525,11 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
         {step === "details" && slotBarber && slot && (
           <div>
             {header(t.detailsTitle, () => setStep("time"))}
-            <div className="mb-4 rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
+            <div className="mb-4 rounded-md border border-line bg-white p-4 text-sm">
               <div className="font-medium">
                 {items.map((it) => serviceLabel(it.service) + (isTiered(it.service) ? ` (${t.lengths[effLength]})` : "")).join(", ")}
               </div>
-              <div className="text-neutral-400">
+              <div className="text-muted">
                 {slotBarber.name} · {fmtTime(slot.iso)} ·{" "}
                 {new Date(slot.iso).toLocaleDateString(loc, { weekday: "long", day: "2-digit", month: "long", timeZone: "Europe/Berlin" })}
               </div>
@@ -535,7 +537,7 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                 {priceText} · {fmtDur(totalDuration)}
               </div>
             </div>
-            {error && <div className="mb-3 rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{error}</div>}
+            {error && <div className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
             <div className="space-y-3">
               {(
                 [
@@ -544,7 +546,7 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                   ["phone", t.phone, "tel", "tel"],
                 ] as const
               ).map(([k, label, type, autoComplete]) => (
-                <label key={k} className="block text-sm font-medium text-neutral-300">
+                <label key={k} className="block text-sm font-medium text-ink/80">
                   {label}
                   <input
                     type={type}
@@ -552,18 +554,18 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
                     maxLength={BOOKING_LIMITS[k]}
                     value={form[k]}
                     onChange={(e) => setForm({ ...form, [k]: e.target.value })}
-                    className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm font-normal text-white outline-none focus:border-orange-500"
+                    className="mt-1 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-brand"
                   />
                 </label>
               ))}
-              <label className="block text-sm font-medium text-neutral-300">
+              <label className="block text-sm font-medium text-ink/80">
                 {t.note}
                 <textarea
                   value={form.note}
                   maxLength={BOOKING_LIMITS.note}
                   onChange={(e) => setForm({ ...form, note: e.target.value })}
                   rows={2}
-                  className="mt-1 w-full rounded-lg border border-neutral-700 bg-neutral-900 px-3 py-2 text-sm font-normal text-white outline-none focus:border-orange-500"
+                  className="mt-1 w-full rounded-lg border border-line-strong bg-white px-3 py-2 text-sm font-normal text-ink outline-none focus:border-brand"
                 />
               </label>
               {/* Honeypot: off-screen and skipped by keyboard/screen readers; bots that fill every field get rejected. */}
@@ -577,14 +579,14 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
             <button
               onClick={submit}
               disabled={pending || !form.name || !form.email}
-              className="mt-5 w-full rounded-full bg-orange-500 px-6 py-3 text-sm font-medium text-white disabled:opacity-40"
+              className="mt-5 w-full rounded-md bg-brand px-6 py-3 text-sm font-medium text-white disabled:opacity-40"
             >
               {pending ? t.submitting : t.submit}
             </button>
-            <p className="mt-2 text-center text-xs text-neutral-400">{t.payOnSite}</p>
-            <p className="mt-1 text-center text-xs text-neutral-500">
+            <p className="mt-2 text-center text-xs text-muted">{t.payOnSite}</p>
+            <p className="mt-1 text-center text-xs text-muted">
               {t.privacyBefore}
-              <Link href="/datenschutz" target="_blank" className="underline hover:text-neutral-300">
+              <Link href="/datenschutz" target="_blank" className="underline hover:text-ink/80">
                 {t.privacyLink}
               </Link>
               {t.privacyAfter}
@@ -595,14 +597,14 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
         {/* STEP: done */}
         {step === "done" && slotBarber && slot && (
           <div className="text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-500/15 text-3xl text-green-400">✓</div>
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-green-50 text-3xl text-green-700">✓</div>
             <h2 className="text-xl font-semibold">{t.doneTitle}</h2>
-            <p className="mt-1 text-sm text-neutral-400">
+            <p className="mt-1 text-sm text-muted">
               {t.doneText} {form.name}.
             </p>
-            <div className="mx-auto mt-5 max-w-sm rounded-xl border border-white/10 bg-white/5 p-4 text-left text-sm">
+            <div className="mx-auto mt-5 max-w-sm rounded-md border border-line bg-white p-4 text-left text-sm">
               <div className="font-medium">{items.map((it) => serviceLabel(it.service)).join(", ")}</div>
-              <div className="text-neutral-400">
+              <div className="text-muted">
                 {slotBarber.name} ·{" "}
                 {new Date(slot.iso).toLocaleDateString(loc, { weekday: "long", day: "2-digit", month: "long", timeZone: "Europe/Berlin" })} {t.at}{" "}
                 {fmtTime(slot.iso)}
@@ -615,18 +617,18 @@ export function BookingWizard({ categories, barbers, bookingWindowDays, locale, 
             <div className="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
               <a
                 href={`/booking/${manageToken}/calendar.ics`}
-                className="inline-block rounded-full bg-orange-500 px-6 py-2.5 text-sm font-medium text-white hover:bg-orange-600"
+                className="inline-block rounded-md bg-brand px-6 py-2.5 text-sm font-medium text-white hover:bg-brand-dark"
               >
                 {dict[locale].manage.addToCalendar}
               </a>
               <a
                 href={`/booking/${manageToken}`}
-                className="inline-block rounded-full border border-white/20 px-6 py-2.5 text-sm font-medium text-neutral-200 hover:bg-white/10"
+                className="inline-block rounded-md border border-line-strong px-6 py-2.5 text-sm font-medium text-ink/80 hover:bg-ink/5"
               >
                 {t.manage}
               </a>
             </div>
-            <p className="mt-4 text-xs text-neutral-400">{emailLive ? t.emailNoteLive : t.emailNote}</p>
+            <p className="mt-4 text-xs text-muted">{emailLive ? t.emailNoteLive : t.emailNote}</p>
           </div>
         )}
       </div>

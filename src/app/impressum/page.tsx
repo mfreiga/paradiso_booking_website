@@ -6,19 +6,19 @@ export const metadata: Metadata = { title: "Impressum" };
 // TODO(shop): Inhaber:in, Rechtsform und USt-IdNr. vor dem Launch ergänzen.
 export default function ImpressumPage() {
   return (
-    <main className="min-h-screen bg-neutral-950 px-6 py-16 text-neutral-100">
+    <main className="min-h-screen bg-paper px-6 py-16 text-ink">
       <div className="mx-auto max-w-2xl">
         <Link
           href="/"
-          className="text-sm text-neutral-400 transition hover:text-white"
+          className="text-sm text-muted transition hover:text-ink"
         >
           ← Zurück zur Startseite
         </Link>
         <h1 className="font-display mt-6 text-4xl font-semibold">Impressum</h1>
 
-        <div className="mt-8 space-y-6 text-sm leading-relaxed text-neutral-300">
+        <div className="mt-8 space-y-6 text-sm leading-relaxed text-ink/80">
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               Angaben gemäß § 5 DDG
             </h2>
             <p className="mt-2">
@@ -33,7 +33,7 @@ export default function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">Kontakt</h2>
+            <h2 className="text-base font-semibold text-ink">Kontakt</h2>
             <p className="mt-2">
               Telefon: 089 57933371
               <br />
@@ -42,7 +42,7 @@ export default function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               Umsatzsteuer-ID
             </h2>
             <p className="mt-2">
@@ -52,7 +52,7 @@ export default function ImpressumPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-semibold text-white">
+            <h2 className="text-base font-semibold text-ink">
               Verbraucherstreitbeilegung
             </h2>
             <p className="mt-2">
